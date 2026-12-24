@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="acesso.css">
+  <link rel="stylesheet" href="acesso.css?v=2">
   <!-- Quem já se cadastrou neste navegador vê a calculadora direto, e não a apresentação -->
   <script>(function(){try{var a=JSON.parse(localStorage.getItem("maav-acesso"));if(a&&a.c&&a.c.whatsapp)document.documentElement.classList.add("tem-acesso")}catch(e){}})()</script>
 
@@ -53,15 +53,12 @@
           <li>Quantos SDRs e closers a operação precisa</li>
         </ul>
       </div>
-      <form class="mx-f" id="acesso" novalidate aria-labelledby="a-t">
-        <h3 id="a-t">Cadastre-se para usar a calculadora</h3>
-        <p>Ela abre aqui mesmo, logo depois do cadastro.</p>
-        <div data-campos><noscript><p>O cadastro e a calculadora precisam do JavaScript ligado no navegador.</p></noscript></div>
-        <label class="mx-ck"><input type="checkbox" name="consentimento" id="a-ok"><span id="a-t1">Aceito que a Maav guarde meus dados e as respostas que eu der nas ferramentas gratuitas, conforme a <a href="https://www.maav.com.br/politicaprivacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
-        <label class="mx-ck"><input type="checkbox" name="contato_comercial"><span id="a-t2">Quero que um especialista da Maav fale comigo pelo WhatsApp sobre o meu resultado. (Opcional)</span></label>
-        <p class="mx-m" role="alert" hidden></p>
-        <button class="mx-b" type="submit">Acessar a calculadora<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      </form>
+      <div class="mx-f" id="acesso">
+        <h3>Cadastre-se para usar a calculadora</h3>
+        <p>São 7 perguntas rápidas, uma por vez. A calculadora abre aqui mesmo, logo depois.</p>
+        <noscript><p>O cadastro e a calculadora precisam do JavaScript ligado no navegador.</p></noscript>
+        <button class="mx-b" type="button">Acessar a calculadora<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
     </section>
 
     <section class="lp-passos">
@@ -349,8 +346,9 @@
 
   <script src="script.js"></script>
   <script src="visual.js"></script>
-  <script>window.ACESSO_CFG = { slug: "calculadora-growth", nome: "Calculadora de Potencial de Growth", destino: CONFIG.leadDestino };</script>
-  <script src="acesso.js"></script>
+  <script>window.ACESSO_CFG = { slug: "calculadora-growth", nome: "Calculadora de Potencial de Growth", destino: CONFIG.leadDestino, logo: "assets/maav-branco.png" };</script>
+  <script src="formulario.js?v=2"></script>
+  <script src="acesso.js?v=2"></script>
   <script src="lead.js"></script>
 </body>
 </html>
