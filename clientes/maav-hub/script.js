@@ -11,7 +11,7 @@ const CONFIG = {
 
   // Endereço (https) que recebe o cadastro, a simulação e a aplicação, por POST.
   // Mesma função dos formulários do site: grava e repassa ao Mooving CRM.
-  leadDestino: "https://qhxopnmzpbzziuglpxus.supabase.co/functions/v1/lead",
+  leadDestino: "/api/lead",
 
   // Meio das faixas de referência mostradas na página. Usado para apontar
   // qual taxa traz mais vendas se chegar à média.
