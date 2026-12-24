@@ -203,6 +203,17 @@ body {
   letter-spacing: -0.01em;
 }
 
+.label-group {
+  display: grid;
+  gap: 4px;
+}
+
+.label-help {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--cor-texto-secundario);
+}
+
 .num-input-group {
   display: flex;
   align-items: center;
@@ -371,6 +382,12 @@ div.slider-hints .slider-hint {
   background: var(--cor-cinza);
 }
 
+div.slider-hints .slider-hint.atual {
+  background: #FFF1E3;
+  box-shadow: inset 0 0 0 1px rgba(255, 121, 0, 0.5);
+  color: var(--cor-texto-principal);
+}
+
 .slider-hint strong {
   display: block;
   color: var(--cor-texto-principal);
@@ -432,6 +449,10 @@ div.slider-hints .slider-hint {
   background: #FFFFFF;
 }
 
+.r-card.full {
+  grid-column: 1 / -1;
+}
+
 .card-label {
   margin-bottom: 8px;
   font-size: 13px;
@@ -476,10 +497,24 @@ div.slider-hints .slider-hint {
   color: var(--cor-claro-secundario);
 }
 
+.r-card.wide .note {
+  color: var(--cor-texto-secundario);
+}
+
+.retorno-linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.retorno-linha[hidden] {
+  display: none;
+}
+
 .roas-badge {
   display: inline-flex;
   align-items: center;
-  margin-top: 10px;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 12.5px;
@@ -491,14 +526,122 @@ div.slider-hints .slider-hint {
   color: #5BE08D;
 }
 
-.roas-badge.warning {
-  background: rgba(245, 158, 11, 0.16);
-  color: #FBBF24;
-}
-
 .roas-badge.negative {
   background: rgba(239, 68, 68, 0.18);
   color: #FF9C9C;
+}
+
+/* --------------------------------------------------------------------------
+   FUNIL COMPLETO E MAIOR GANHO
+   -------------------------------------------------------------------------- */
+
+.funnel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .funnel {
+    grid-template-columns: minmax(0, 1fr) 480px;
+    gap: 24px;
+  }
+}
+
+.funnel-main {
+  padding: 30px 32px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 24px;
+}
+
+.funnel h2 {
+  margin: 0 0 20px;
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.funnel h2 strong {
+  font-weight: 800;
+}
+
+.funnel-steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.funnel-steps li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 74px;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.step-name {
+  font-weight: 600;
+}
+
+.step-bar {
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--cor-cinza);
+}
+
+.step-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--cor-destaque-2), var(--cor-destaque));
+  transition: width 0.25s ease;
+}
+
+.funnel-steps strong {
+  font-family: var(--fonte-numeros);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+
+.gain {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 30px 32px;
+  border: 1px solid rgba(255, 121, 0, 0.4);
+  border-radius: 24px;
+  background: #FFF6EE;
+}
+
+.gain-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #B54708;
+}
+
+.gain p {
+  margin: 10px 0 0;
+}
+
+.gain .gain-title {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.gain .gain-text {
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--cor-texto-secundario);
 }
 
 /* --------------------------------------------------------------------------
@@ -527,6 +670,105 @@ div.slider-hints .slider-hint {
   font-size: 17px;
   line-height: 1.5;
   color: var(--cor-texto-secundario);
+}
+
+.cta-wrap.com-form {
+  padding: 48px 52px;
+  text-align: left;
+}
+
+@media (min-width: 880px) {
+  .cta-wrap.com-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    align-items: center;
+    gap: 52px;
+  }
+}
+
+.lead-form {
+  padding: 28px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 24px;
+  background: #FFFFFF;
+  box-shadow: 0 30px 60px -36px rgba(10, 18, 34, 0.35);
+  text-align: left;
+}
+
+.lead-form[hidden] {
+  display: none;
+}
+
+.lead-form h3 {
+  margin: 0;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+
+.lead-form p {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+}
+
+.lead-form label {
+  display: block;
+  margin: 16px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lead-form input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid #C9D0DA;
+  border-radius: 11px;
+  background: #FFFFFF;
+  font-family: var(--fonte);
+  font-size: 16px;
+  color: var(--cor-texto-principal);
+}
+
+.lead-form input:focus {
+  outline: none;
+  border-color: var(--cor-destaque);
+  box-shadow: 0 0 0 3px rgba(255, 121, 0, 0.15);
+}
+
+.lead-form .cta-button {
+  justify-content: center;
+  width: 100%;
+  margin-top: 18px;
+  padding: 16px;
+  border: 0;
+  font-family: var(--fonte);
+  cursor: pointer;
+}
+
+.lead-form .cta-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.lead-form .lead-status:empty {
+  display: none;
+}
+
+.lead-form .lead-status {
+  font-weight: 600;
+}
+
+.lead-form .lead-status.ok {
+  color: #0B7A43;
+}
+
+.lead-form .lead-status.erro {
+  color: #B42318;
+}
+
+.lead-form .lead-legal {
+  margin-top: 12px;
+  font-size: 13px;
 }
 
 .cta-button {
@@ -705,6 +947,42 @@ div.slider-hints .slider-hint {
     gap: 12px;
     padding: 13px 14px 13px 20px;
     white-space: nowrap;
+  }
+
+  .cta-wrap.com-form {
+    padding: 34px 12px 12px;
+    text-align: center;
+  }
+
+  .lead-form {
+    margin-top: 28px;
+    padding: 22px 18px;
+  }
+
+  .label-help {
+    font-size: 13px;
+  }
+
+  .funnel {
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .funnel-main,
+  .gain {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .funnel-steps li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .step-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 10px;
   }
 
   .page-footer {

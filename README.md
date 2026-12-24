@@ -21,8 +21,8 @@ aparece no celular; as contas ficam todas no `script.js`.
 
 Inspirado na estrutura (inputs em slider + painel de resultados) da
 calculadora da Full Sales System, mas **as fórmulas e os benchmarks são da
-própria Maav Hub**, extraídos da planilha `Jackson Investimentos - KPIS de
-Growth.xlsx`:
+própria Maav Hub**, extraídos de uma planilha interna de KPIs
+de growth:
 
 - **Funil**: Investimento → MQL (lead qualificado) → Agendamento → Oportunidade
   (apresentação) → Venda → Faturamento. Extraído da aba "1. GERAL" (KPIs reais
@@ -33,15 +33,32 @@ Growth.xlsx`:
   líquido; aqui usamos a definição real que a Maav já usa com seus clientes).
 - **Custo por Agendamento** = Investimento ÷ Agendamentos — aba "1. GERAL",
   linha "CUSTO POR SQL - CUSTO POR AGENDAMENTO".
-- **Capacidade de SDR** (220 MQLs/mês) e **capacidade de Closer**
-  (80 oportunidades/mês) — aba "5. OPERAÇÃO - PLANEJAMENTO", bloco
-  "CAPACIDADE PRODUTIVA TIME COMERCIAL" (10 MQLs/dia × 22 dias úteis para
-  SDR; 4 oportunidades/dia × 20 dias úteis para Closer/Sales Rep).
+- **Capacidade**: 440 MQLs/mês por SDR e 80 oportunidades/mês por closer
+  (bloco `CONFIG` do `script.js`).
 - **Valores padrão dos sliders** (Custo por MQL R$45, Ticket Médio R$60.000,
-  taxas de 5%/59%/48%) — combinam o cenário de planejamento da aba
+  taxas de 7%/59%/48%) — combinam o cenário de planejamento da aba
   "4. META - PLANEJAMENTO" com as taxas de conversão reais da aba "1. GERAL"
   (agendamento/MQL, oportunidade/agendamento e venda/oportunidade do
   consolidado anual).
+
+## Regras de cálculo e textos (dez/2026)
+
+- **Vendas não são arredondadas**: 3,1 vendas por mês é uma média e aparece
+  assim. Só SDRs e closers são arredondados para cima.
+- **Custo do time** é opcional. Com ele preenchido, a página mostra o retorno
+  sobre mídia e time juntos. O ROAS continua sendo só de mídia.
+- **Maior ganho**: aponta a taxa mais distante do meio da faixa de referência
+  (`CONFIG.referencias`).
+- A linguagem é geral, para qualquer venda consultiva.
+
+## Formulário e medição
+
+- `CONFIG.leadDestino` vazio = envio desligado. No endereço oficial o
+  formulário não aparece; nas prévias ele aparece e avisa que nada foi gravado.
+  Preenchido, recebe por POST um JSON com nome, whatsapp, UTMs e simulação.
+- O `lead.js` avisa o `dataLayer` com `calculadora_inicio`,
+  `calculadora_contato` e `calculadora_lead` (só depois de gravar). Para medir,
+  basta colar o Google Tag Manager nos espaços marcados do `index.html`.
 
 ## Estrutura
 

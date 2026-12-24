@@ -43,7 +43,7 @@
       <img class="hero-gear" src="assets/engrenagem-tecnica.svg" alt="" aria-hidden="true">
       <span class="eyebrow">Calculadora de Resultados</span>
       <h1>Descubra o <span>potencial de faturamento</span> da sua operação</h1>
-      <p>Simule seu funil de vendas com os benchmarks reais que a Maav Hub usa para escalar seus clientes.</p>
+      <p>Simule seu funil de vendas com os números da sua operação e veja quanto ele pode gerar por mês.</p>
     </section>
 
     <div class="calc-grid" id="calc-grid">
@@ -53,7 +53,10 @@
         <!-- INVESTIMENTO -->
         <div class="slider-card">
           <div class="slider-card-top">
-            <span class="label-text">Investimento por Mês</span>
+            <div class="label-group">
+              <span class="label-text">Investimento por Mês</span>
+              <span class="label-help">Quanto você coloca em anúncios por mês.</span>
+            </div>
             <div class="num-input-group">
               <span class="prefix">R$</span>
               <input type="text" inputmode="numeric" class="num-input" id="numInvestimento" aria-label="Investimento por Mês">
@@ -72,7 +75,10 @@
         <!-- CUSTO POR MQL -->
         <div class="slider-card">
           <div class="slider-card-top">
-            <span class="label-text">Custo por Lead Qualificado (MQL)</span>
+            <div class="label-group">
+              <span class="label-text">Custo por Lead Qualificado (MQL)</span>
+              <span class="label-help">MQL é o contato com perfil e interesse para comprar de você.</span>
+            </div>
             <div class="num-input-group">
               <span class="prefix">R$</span>
               <input type="text" inputmode="numeric" class="num-input" id="numCustoMql" aria-label="Custo por Lead Qualificado (MQL)">
@@ -91,7 +97,10 @@
         <!-- TAXA DE AGENDAMENTO -->
         <div class="slider-card">
           <div class="slider-card-top">
-            <span class="label-text">Taxa de Agendamento</span>
+            <div class="label-group">
+              <span class="label-text">Taxa de Agendamento</span>
+              <span class="label-help">De cada 100 leads qualificados, quantos marcam uma reunião.</span>
+            </div>
             <div class="num-input-group">
               <input type="text" inputmode="numeric" class="num-input" id="numTaxaAgend" aria-label="Taxa de Agendamento">
               <span class="suffix">%</span>
@@ -101,20 +110,23 @@
             <div class="slider-tooltip" id="tooltipTaxaAgend"></div>
             <div class="slider-track">
               <div class="slider-fill" id="fillTaxaAgend"></div>
-              <input type="range" class="slider-input" id="rangeTaxaAgend" aria-label="Taxa de Agendamento" min="1" max="30" step="1" value="5">
+              <input type="range" class="slider-input" id="rangeTaxaAgend" aria-label="Taxa de Agendamento" min="1" max="30" step="1" value="7">
             </div>
           </div>
           <div class="slider-hints">
-            <span class="slider-hint"><strong>&lt; 6%</strong>abaixo da média</span>
-            <span class="slider-hint"><strong>7-15%</strong>na média</span>
-            <span class="slider-hint"><strong>&gt; 16%</strong>acima da média</span>
+            <span class="slider-hint" data-faixa="abaixo"><strong>Até 6%</strong>abaixo da média</span>
+            <span class="slider-hint" data-faixa="media"><strong>7% a 15%</strong>na média</span>
+            <span class="slider-hint" data-faixa="acima"><strong>16% ou mais</strong>acima da média</span>
           </div>
         </div>
 
         <!-- TAXA DE COMPARECIMENTO -->
         <div class="slider-card">
           <div class="slider-card-top">
-            <span class="label-text">Taxa de Comparecimento</span>
+            <div class="label-group">
+              <span class="label-text">Taxa de Comparecimento</span>
+              <span class="label-help">De cada 100 reuniões marcadas, quantas acontecem.</span>
+            </div>
             <div class="num-input-group">
               <input type="text" inputmode="numeric" class="num-input" id="numTaxaComp" aria-label="Taxa de Comparecimento">
               <span class="suffix">%</span>
@@ -133,7 +145,10 @@
         <!-- TAXA DE CONVERSÃO -->
         <div class="slider-card">
           <div class="slider-card-top">
-            <span class="label-text">Taxa de Conversão</span>
+            <div class="label-group">
+              <span class="label-text">Taxa de Conversão</span>
+              <span class="label-help">De cada 100 reuniões realizadas, quantas viram venda.</span>
+            </div>
             <div class="num-input-group">
               <input type="text" inputmode="numeric" class="num-input" id="numTaxaConv" aria-label="Taxa de Conversão">
               <span class="suffix">%</span>
@@ -152,7 +167,10 @@
         <!-- TICKET MÉDIO -->
         <div class="slider-card">
           <div class="slider-card-top">
-            <span class="label-text">Ticket Médio</span>
+            <div class="label-group">
+              <span class="label-text">Ticket Médio</span>
+              <span class="label-help">Quanto cada venda gera de receita para a sua empresa.</span>
+            </div>
             <div class="num-input-group">
               <span class="prefix">R$</span>
               <input type="text" inputmode="numeric" class="num-input" id="numTicketMedio" aria-label="Ticket Médio">
@@ -168,6 +186,28 @@
           <div class="slider-minmax"><span>R$ 1.000</span><span>R$ 500.000</span></div>
         </div>
 
+        <!-- CUSTO DO TIME (opcional) -->
+        <div class="slider-card">
+          <div class="slider-card-top">
+            <div class="label-group">
+              <span class="label-text">Custo do Time Comercial por Mês</span>
+              <span class="label-help">Opcional. Salários, encargos e comissões de quem agenda e vende.</span>
+            </div>
+            <div class="num-input-group">
+              <span class="prefix">R$</span>
+              <input type="text" inputmode="numeric" class="num-input" id="numCustoTime" aria-label="Custo do Time Comercial por Mês">
+            </div>
+          </div>
+          <div class="slider-wrapper">
+            <div class="slider-tooltip" id="tooltipCustoTime"></div>
+            <div class="slider-track">
+              <div class="slider-fill" id="fillCustoTime"></div>
+              <input type="range" class="slider-input" id="rangeCustoTime" aria-label="Custo do Time Comercial por Mês" min="0" max="200000" step="1000" value="0">
+            </div>
+          </div>
+          <div class="slider-minmax"><span>R$ 0</span><span>R$ 200.000</span></div>
+        </div>
+
       </div>
 
       <!-- ===================== RESULTADOS ===================== -->
@@ -181,54 +221,101 @@
           <div class="r-card wide">
             <div class="card-label">Faturamento</div>
             <div class="value-display"><span class="prefix">R$ </span><span id="faturamentoRes">–</span></div>
+            <p class="note">Estimativa calculada com os valores que você informou. Não é promessa de resultado.</p>
           </div>
 
           <div class="r-card">
             <div class="card-label">Número de Vendas</div>
             <div class="value-display"><span id="vendasRes">–</span></div>
+            <p class="note">Média por mês</p>
           </div>
 
           <div class="r-card">
             <div class="card-label">Custo por Agendamento</div>
             <div class="value-display"><span class="prefix">R$ </span><span id="custoAgendRes">–</span></div>
+            <p class="note">Mídia para cada reunião marcada</p>
           </div>
 
           <div class="r-card">
-            <div class="card-label">CAC — Custo de Aquisição</div>
+            <div class="card-label">CAC: Custo de Aquisição</div>
             <div class="value-display"><span class="prefix">R$ </span><span id="cacRes">–</span></div>
+            <p class="note" id="cacNote">Mídia para cada venda</p>
           </div>
 
           <div class="r-card">
-            <div class="card-label">ROAS — Retorno sobre Investimento</div>
+            <div class="card-label">ROAS: Retorno da Mídia</div>
             <div class="value-display"><span id="roasRes">–</span><span class="suffix">x</span></div>
-            <div id="roasBadge" class="roas-badge" style="display:none;"></div>
+            <p class="note">Faturamento para cada R$ 1 em mídia</p>
+          </div>
+
+          <div class="r-card full">
+            <div class="card-label">Retorno com o Custo do Time</div>
+            <div class="retorno-linha" id="retornoLinha" hidden>
+              <div class="value-display"><span id="retornoRes">–</span><span class="suffix">x</span></div>
+              <div id="retornoBadge" class="roas-badge"></div>
+            </div>
+            <p class="note" id="retornoNote"></p>
           </div>
 
           <div class="r-card">
             <div class="card-label">Número de SDRs</div>
             <div class="value-display"><span id="sdrsRes">–</span></div>
-            <p class="note" id="sdrCapacityNote"></p>
+            <p class="note">Quem qualifica e agenda. <span id="sdrCapacityNote"></span></p>
           </div>
 
           <div class="r-card">
             <div class="card-label">Número de Closers</div>
             <div class="value-display"><span id="closersRes">–</span></div>
-            <p class="note" id="closerCapacityNote"></p>
+            <p class="note">Quem faz a reunião e vende. <span id="closerCapacityNote"></span></p>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="cta-wrap">
-      <h2>Pronto para ativar esses números?</h2>
-      <p>Fale com a Maav Hub e monte o plano de growth da sua operação.</p>
-      <a
-        class="cta-button"
-        id="cta-whatsapp"
-        href="#"
-        target="_blank"
-        rel="noopener noreferrer"
-      >Conversar com a Maav Hub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <!-- ===================== FUNIL COMPLETO ===================== -->
+    <section class="funnel">
+      <div class="funnel-main">
+        <h2>Seu funil <strong>em um mês</strong></h2>
+        <ol class="funnel-steps">
+          <li><span class="step-name">Leads qualificados</span><span class="step-bar"><i id="barMql"></i></span><strong id="funilMql">–</strong></li>
+          <li><span class="step-name">Reuniões marcadas</span><span class="step-bar"><i id="barAgend"></i></span><strong id="funilAgend">–</strong></li>
+          <li><span class="step-name">Reuniões realizadas</span><span class="step-bar"><i id="barComp"></i></span><strong id="funilComp">–</strong></li>
+          <li><span class="step-name">Vendas</span><span class="step-bar"><i id="barVendas"></i></span><strong id="funilVendas">–</strong></li>
+        </ol>
+      </div>
+      <div class="gain">
+        <span class="gain-label">Onde está o maior ganho</span>
+        <p class="gain-title" id="ganhoTitulo"></p>
+        <p class="gain-text" id="ganhoTexto"></p>
+      </div>
+    </section>
+
+    <div class="cta-wrap" id="contato">
+      <div class="cta-text">
+        <h2>Pronto para ativar esses números?</h2>
+        <p>Fale com a Maav Hub e monte o plano de growth da sua operação.</p>
+        <a
+          class="cta-button"
+          id="cta-whatsapp"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Conversar com a Maav Hub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+
+      <!-- Só aparece quando há destino configurado (CONFIG.leadDestino) ou fora
+           do endereço oficial, para revisão. -->
+      <form class="lead-form" id="leadForm" novalidate hidden>
+        <h3>Envie sua simulação</h3>
+        <p>A Maav Hub recebe os números que você simulou e fala com você sobre o plano.</p>
+        <label for="leadNome">Nome</label>
+        <input type="text" id="leadNome" name="nome" autocomplete="name" placeholder="Seu nome" required>
+        <label for="leadWhatsapp">WhatsApp</label>
+        <input type="tel" id="leadWhatsapp" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" required>
+        <button type="submit" class="cta-button">Enviar minha simulação</button>
+        <p class="lead-status" id="leadStatus" role="status"></p>
+        <p class="lead-legal">Usamos seus dados apenas para falar com você sobre esta simulação.</p>
+      </form>
     </div>
 
   </main>
@@ -245,5 +332,6 @@
 
   <script src="script.js"></script>
   <script src="visual.js"></script>
+  <script src="lead.js"></script>
 </body>
 </html>
