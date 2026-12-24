@@ -53,6 +53,8 @@ de growth:
 
 ## Formulário e medição
 
+- O `leadDestino` é a função `lead` do Supabase, a mesma dos formulários do site:
+  grava e repassa ao Mooving CRM (código em site-maav, pasta `supabase/`).
 - `CONFIG.leadDestino` vazio = envio desligado. No endereço oficial o
   formulário não aparece; nas prévias ele aparece e avisa que nada foi gravado.
   Preenchido, recebe por POST um JSON com nome, whatsapp, UTMs e simulação.

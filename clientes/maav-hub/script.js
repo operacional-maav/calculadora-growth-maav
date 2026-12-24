@@ -14,7 +14,8 @@ const CONFIG = {
 
   // Endereço (https) que recebe nome, WhatsApp e simulação em JSON, por POST.
   // Vazio = envio desligado: no endereço oficial o formulário não aparece.
-  leadDestino: "",
+  // Mesma função dos formulários do site: grava e repassa ao Mooving CRM.
+  leadDestino: "https://qhxopnmzpbzziuglpxus.supabase.co/functions/v1/lead",
   enderecoOficial: "calculadora.maavhub.com.br",
 
   // Meio das faixas de referência mostradas na página. Usado para apontar

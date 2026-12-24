@@ -312,9 +312,21 @@
         <input type="text" id="leadNome" name="nome" autocomplete="name" placeholder="Seu nome" required>
         <label for="leadWhatsapp">WhatsApp</label>
         <input type="tel" id="leadWhatsapp" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" required>
+        <label for="leadFaturamento">Faturamento mensal da empresa hoje</label>
+        <select id="leadFaturamento" name="faturamento" required>
+          <option value="">Escolha</option>
+          <option>Até R$ 20 mil</option>
+          <option>R$ 20 mil a R$ 30 mil</option>
+          <option>R$ 30 mil a R$ 40 mil</option>
+          <option>R$ 40 mil a R$ 70 mil</option>
+          <option>R$ 70 mil a R$ 100 mil</option>
+          <option>R$ 100 mil a R$ 250 mil</option>
+          <option>R$ 250 mil a R$ 500 mil</option>
+          <option>Acima de R$ 500 mil</option>
+        </select>
         <button type="submit" class="cta-button">Enviar minha simulação</button>
         <p class="lead-status" id="leadStatus" role="status"></p>
-        <p class="lead-legal">Usamos seus dados apenas para falar com você sobre esta simulação.</p>
+        <p class="lead-legal">Usamos seus dados apenas para falar com você sobre esta simulação, conforme a <a href="https://www.maav.com.br/politicaprivacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
       </form>
     </div>
 

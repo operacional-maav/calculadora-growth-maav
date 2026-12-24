@@ -41,6 +41,11 @@ document.addEventListener("DOMContentLoaded", () => {
       form.whatsapp.focus();
       return;
     }
+    if (!form.faturamento.value) {
+      avisar("Escolha a faixa de faturamento.", "erro");
+      form.faturamento.focus();
+      return;
+    }
     if (!CONFIG.leadDestino) {
       avisar("Prévia: o envio ainda não está ligado. Nada foi gravado.", "erro");
       return;
@@ -53,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const resposta = await fetch(CONFIG.leadDestino, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ origem: "calculadora-growth", nome, whatsapp, ...utms, simulacao: window.maavSimulacao }),
+        body: JSON.stringify({ origem: "calculadora-growth", nome, whatsapp, faturamento: form.faturamento.value, pagina: location.pathname, ...utms, simulacao: window.maavSimulacao }),
       });
       if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
       avisar("Recebemos sua simulação. A Maav Hub vai falar com você pelo WhatsApp.", "ok");
