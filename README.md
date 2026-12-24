@@ -51,15 +51,19 @@ de growth:
   (`CONFIG.referencias`).
 - A linguagem é geral, para qualquer venda consultiva.
 
-## Formulário e medição
+## Cadastro, aplicação e medição
 
-- O `leadDestino` é a função `lead` do Supabase, a mesma dos formulários do site:
-  grava e repassa ao Mooving CRM (código em site-maav, pasta `supabase/`).
-- `CONFIG.leadDestino` vazio = envio desligado. No endereço oficial o
-  formulário não aparece; nas prévias ele aparece e avisa que nada foi gravado.
-  Preenchido, recebe por POST um JSON com nome, whatsapp, UTMs e simulação.
-- O `lead.js` avisa o `dataLayer` com `calculadora_inicio`,
-  `calculadora_contato` e `calculadora_lead` (só depois de gravar). Para medir,
+- O cadastro vem **antes** da calculadora (decisão de 24/12/2026). A página abre
+  na apresentação (`.so-lp`) e só mostra a calculadora (`.so-uso`) depois que o
+  cadastro é gravado. Quem volta no mesmo navegador não preenche de novo.
+- No fim, a aplicação para o diagnóstico da Maav já vem com os dados do cadastro.
+- `acesso.js` e `acesso.css` são cópias de `assets/ferramentas/` do repositório
+  `site-maav`. Mude lá e copie para cá.
+- O `leadDestino` (em `script.js`) é a função `lead` do Supabase, a mesma dos
+  formulários do site: grava e repassa ao Mooving CRM. Se a gravação falhar, a
+  página avisa, deixa a pessoa seguir e tenta gravar de novo depois.
+- Eventos no `dataLayer`, sem dado pessoal: `calculadora_inicio`,
+  `ferramenta_lead` (cadastro gravado) e `ferramenta_aplicacao`. Para medir,
   basta colar o Google Tag Manager nos espaços marcados do `index.html`.
 
 ## Estrutura
@@ -82,7 +86,7 @@ servidor.
 - **Cores e fonte** → topo do `style.css`, bloco `:root { ... }`.
 - **Textos da página** → direto nas tags do `index.html`.
 - **Logo** → arquivos em `assets/`.
-- **Link do botão (CTA) e capacidade de SDR/Closer** → bloco `CONFIG` no topo
+- **Capacidade de SDR/Closer e destino do cadastro** → bloco `CONFIG` no topo
   do `script.js`.
 - **Valores iniciais dos sliders** (o que aparece ao abrir a página) → objeto
   `state` no `script.js`, e os atributos `value`/`min`/`max`/`step` de cada

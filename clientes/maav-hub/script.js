@@ -9,14 +9,9 @@ const CONFIG = {
   capacidadeMqlPorSdrMes: 440,        // MQLs que 1 SDR consegue trabalhar por mês
   capacidadeOportunidadePorCloserMes: 80, // oportunidades que 1 Closer consegue atender por mês
 
-  // Link do botão "CONVERSAR COM A MAAV HUB"
-  ctaUrl: "https://app.maavhub.com.br/widget/survey/qeMVFbrrjXCg5gPyIQaN",
-
-  // Endereço (https) que recebe nome, WhatsApp e simulação em JSON, por POST.
-  // Vazio = envio desligado: no endereço oficial o formulário não aparece.
+  // Endereço (https) que recebe o cadastro, a simulação e a aplicação, por POST.
   // Mesma função dos formulários do site: grava e repassa ao Mooving CRM.
   leadDestino: "https://qhxopnmzpbzziuglpxus.supabase.co/functions/v1/lead",
-  enderecoOficial: "calculadora.maavhub.com.br",
 
   // Meio das faixas de referência mostradas na página. Usado para apontar
   // qual taxa traz mais vendas se chegar à média.
@@ -29,7 +24,6 @@ const CONFIG = {
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("cta-whatsapp").href = CONFIG.ctaUrl;
   document.getElementById("sdrCapacityNote").textContent = `${CONFIG.capacidadeMqlPorSdrMes} MQLs/mês por SDR.`;
   document.getElementById("closerCapacityNote").textContent = `${CONFIG.capacidadeOportunidadePorCloserMes} oportunidades/mês por Closer.`;
 

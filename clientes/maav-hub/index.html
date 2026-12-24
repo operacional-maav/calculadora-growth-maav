@@ -4,12 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculadora de Potencial de Growth - Maav Hub</title>
-  <meta name="description" content="Descubra quanto sua operação pode faturar investindo em growth com a Maav Hub.">
+  <meta name="description" content="Calculadora gratuita: simule o funil de vendas, do investimento à venda, e veja quanto a sua operação pode faturar por mês e o time necessário.">
   <link rel="icon" href="assets/maav-icone.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="acesso.css">
+  <!-- Quem já se cadastrou neste navegador vê a calculadora direto, e não a apresentação -->
+  <script>(function(){try{var a=JSON.parse(localStorage.getItem("maav-acesso"));if(a&&a.c&&a.c.whatsapp)document.documentElement.classList.add("tem-acesso")}catch(e){}})()</script>
 
   <!-- ============================================================
        GOOGLE TAG MANAGER (opcional)
@@ -34,7 +37,46 @@
     </div>
   </header>
 
-  <main class="page">
+  <!-- ============================================================
+       APRESENTAÇÃO COM CADASTRO (.so-lp): aparece antes. A calculadora
+       (.so-uso) só abre depois que o cadastro é gravado. Ver acesso.js.
+       ============================================================ -->
+  <main class="page so-lp">
+    <section class="hero lp">
+      <div>
+        <span class="eyebrow">Calculadora de Potencial de Growth. Gratuita, leva 2 minutos.</span>
+        <h1>Descubra o <span>potencial de faturamento</span> da sua operação</h1>
+        <p>Simule o seu funil, do investimento à venda, e veja quanto ele pode gerar por mês e o time necessário para isso.</p>
+        <ul class="lp-lista">
+          <li>Faturamento e número de vendas por mês</li>
+          <li>Custo por reunião, por venda e retorno da mídia</li>
+          <li>Quantos SDRs e closers a operação precisa</li>
+        </ul>
+      </div>
+      <form class="mx-f" id="acesso" novalidate aria-labelledby="a-t">
+        <h3 id="a-t">Cadastre-se para usar a calculadora</h3>
+        <p>Ela abre aqui mesmo, logo depois do cadastro.</p>
+        <div data-campos><noscript><p>O cadastro e a calculadora precisam do JavaScript ligado no navegador.</p></noscript></div>
+        <label class="mx-ck"><input type="checkbox" name="consentimento" id="a-ok"><span id="a-t1">Aceito que a Maav guarde meus dados e as respostas que eu der nas ferramentas gratuitas, conforme a <a href="https://www.maav.com.br/politicaprivacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+        <label class="mx-ck"><input type="checkbox" name="contato_comercial"><span id="a-t2">Quero que um especialista da Maav fale comigo pelo WhatsApp sobre o meu resultado. (Opcional)</span></label>
+        <p class="mx-m" role="alert" hidden></p>
+        <button class="mx-b" type="submit">Acessar a calculadora<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </form>
+    </section>
+
+    <section class="lp-passos">
+      <h2>Como <strong>funciona</strong></h2>
+      <ol>
+        <li><strong>Coloque os números da operação.</strong> Investimento, custo por lead, taxas do funil e ticket médio.</li>
+        <li><strong>Veja o funil de um mês.</strong> Leads, reuniões, vendas e faturamento mudam na hora.</li>
+        <li><strong>Descubra onde está o maior ganho.</strong> A calculadora aponta a taxa que mais aumenta as vendas.</li>
+      </ol>
+      <p>O resultado é uma simulação com os valores que você informa. Não é promessa de faturamento.</p>
+    </section>
+  </main>
+
+  <main class="page so-uso">
+    <div id="mx-quem" hidden></div>
 
     <!-- ============================================================
          TEXTOS DA PÁGINA — edite à vontade o que está entre as tags.
@@ -290,45 +332,8 @@
       </div>
     </section>
 
-    <div class="cta-wrap" id="contato">
-      <div class="cta-text">
-        <h2>Pronto para ativar esses números?</h2>
-        <p>Fale com a Maav Hub e monte o plano de growth da sua operação.</p>
-        <a
-          class="cta-button"
-          id="cta-whatsapp"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-        >Conversar com a Maav Hub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-
-      <!-- Só aparece quando há destino configurado (CONFIG.leadDestino) ou fora
-           do endereço oficial, para revisão. -->
-      <form class="lead-form" id="leadForm" novalidate hidden>
-        <h3>Envie sua simulação</h3>
-        <p>A Maav Hub recebe os números que você simulou e fala com você sobre o plano.</p>
-        <label for="leadNome">Nome</label>
-        <input type="text" id="leadNome" name="nome" autocomplete="name" placeholder="Seu nome" required>
-        <label for="leadWhatsapp">WhatsApp</label>
-        <input type="tel" id="leadWhatsapp" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" required>
-        <label for="leadFaturamento">Faturamento mensal da empresa hoje</label>
-        <select id="leadFaturamento" name="faturamento" required>
-          <option value="">Escolha</option>
-          <option>Até R$ 20 mil</option>
-          <option>R$ 20 mil a R$ 30 mil</option>
-          <option>R$ 30 mil a R$ 40 mil</option>
-          <option>R$ 40 mil a R$ 70 mil</option>
-          <option>R$ 70 mil a R$ 100 mil</option>
-          <option>R$ 100 mil a R$ 250 mil</option>
-          <option>R$ 250 mil a R$ 500 mil</option>
-          <option>Acima de R$ 500 mil</option>
-        </select>
-        <button type="submit" class="cta-button">Enviar minha simulação</button>
-        <p class="lead-status" id="leadStatus" role="status"></p>
-        <p class="lead-legal">Usamos seus dados apenas para falar com você sobre esta simulação, conforme a <a href="https://www.maav.com.br/politicaprivacidade" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
-      </form>
-    </div>
+    <!-- Aplicação para o diagnóstico, com os dados do cadastro. Montada pelo acesso.js. -->
+    <section id="aplicacao" hidden></section>
 
   </main>
 
@@ -344,6 +349,8 @@
 
   <script src="script.js"></script>
   <script src="visual.js"></script>
+  <script>window.ACESSO_CFG = { slug: "calculadora-growth", nome: "Calculadora de Potencial de Growth", destino: CONFIG.leadDestino };</script>
+  <script src="acesso.js"></script>
   <script src="lead.js"></script>
 </body>
 </html>

@@ -1,73 +1,32 @@
 // ============================================================================
-// CONTATO E MEDIÇÃO
-// - Envia nome, WhatsApp e a simulação para CONFIG.leadDestino (script.js).
-// - Avisa o Google Tag Manager, pelo dataLayer, sobre três momentos:
-//   calculadora_inicio, calculadora_contato e calculadora_lead.
-//   Nenhum dado pessoal vai no dataLayer.
+// CADASTRO, RESULTADO E MEDIÇÃO
+// - O cadastro vem antes da calculadora e a aplicação para o diagnóstico vem no
+//   fim. Os dois formulários ficam no acesso.js, igual ao das ferramentas do site.
+// - Aqui a simulação é guardada no contato de quem mexeu nos campos.
+// - Eventos no dataLayer, sem dado pessoal: calculadora_inicio, ferramenta_lead
+//   (cadastro gravado) e ferramenta_aplicacao (aplicação gravada).
 // ============================================================================
 document.addEventListener("DOMContentLoaded", () => {
-  const evento = (event) => (window.dataLayer = window.dataLayer || []).push({ event });
+  const PARADO = 15000; // espera a pessoa parar de mexer para guardar a simulação
+  const reais = (v) => `R$ ${Math.round(v).toLocaleString("pt-BR")}`;
+  const campos = document.querySelector(".inputs-panel");
+  let mexeu = false, relogio = null, envios = 0;
 
-  document.querySelector(".inputs-panel").addEventListener("input", () => evento("calculadora_inicio"), { once: true });
-  document.getElementById("cta-whatsapp").addEventListener("click", () => evento("calculadora_contato"));
-
-  const form = document.getElementById("leadForm");
-  const status = document.getElementById("leadStatus");
-  const botao = form.querySelector("button");
-  const oficial = location.hostname === CONFIG.enderecoOficial;
-
-  // Sem destino, o visitante real não vê um formulário que não grava nada.
-  if (!CONFIG.leadDestino && oficial) return;
-  form.hidden = false;
-  document.getElementById("contato").classList.add("com-form");
-
-  const avisar = (texto, tipo) => {
-    status.textContent = texto;
-    status.className = `lead-status ${tipo}`;
+  const simulacao = () => {
+    const { entradas, resultados } = window.maavSimulacao;
+    return { texto: `${reais(resultados.faturamento)} por mês, com ${resultados.vendas.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} vendas`, respostas: entradas, resultado: resultados };
   };
+  // Sem mexer nos campos, os números são só os de exemplo: não vão como resultado da pessoa.
+  ACESSO.resumo = () => (mexeu ? simulacao() : null);
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const nome = form.nome.value.trim();
-    const whatsapp = form.whatsapp.value.replace(/\D/g, "");
-
-    if (nome.length < 2) {
-      avisar("Escreva seu nome.", "erro");
-      form.nome.focus();
-      return;
-    }
-    if (whatsapp.length < 10 || whatsapp.length > 13) {
-      avisar("Confira o WhatsApp, com DDD.", "erro");
-      form.whatsapp.focus();
-      return;
-    }
-    if (!form.faturamento.value) {
-      avisar("Escolha a faixa de faturamento.", "erro");
-      form.faturamento.focus();
-      return;
-    }
-    if (!CONFIG.leadDestino) {
-      avisar("Prévia: o envio ainda não está ligado. Nada foi gravado.", "erro");
-      return;
-    }
-
-    const utms = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_")));
-    botao.disabled = true;
-    avisar("Enviando...", "");
-    try {
-      const resposta = await fetch(CONFIG.leadDestino, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ origem: "calculadora-growth", nome, whatsapp, faturamento: form.faturamento.value, pagina: location.pathname, ...utms, simulacao: window.maavSimulacao }),
-      });
-      if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
-      avisar("Recebemos sua simulação. A Maav Hub vai falar com você pelo WhatsApp.", "ok");
-      form.reset();
-      evento("calculadora_lead");
-    } catch (erro) {
-      avisar("Não foi possível enviar agora. Tente de novo ou use o botão Conversar com a Maav Hub.", "erro");
-    } finally {
-      botao.disabled = false;
-    }
+  campos.addEventListener("input", () => {
+    if (!mexeu) (window.dataLayer = window.dataLayer || []).push({ event: "calculadora_inicio" });
+    mexeu = true;
+    clearTimeout(relogio);
+    if (envios < 2) relogio = setTimeout(() => { envios++; const { respostas, resultado } = simulacao(); ACESSO.resultado({ respostas, resultado }); }, PARADO);
   });
+
+  const mostrar = () => { if (ACESSO.contato()) ACESSO.aplicacao(true); };
+  addEventListener("maav-acesso", mostrar);
+  mostrar();
 });
