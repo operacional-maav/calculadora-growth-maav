@@ -61,11 +61,15 @@ document.addEventListener("DOMContentLoaded", () => {
       calculate();
     }
 
-    function fromNum() {
+    // Enquanto a pessoa digita, o texto do campo não é alterado; o ajuste ao
+    // mínimo e ao máximo só é escrito no campo quando ela termina (change).
+    function fromNum(event) {
       const raw = nEl.value.toString().replace(/\D/g, "");
+      const digitando = event.type === "input";
+      if (digitando && raw === "") return;
       let v = Math.max(+rEl.min, Math.min(+rEl.max, +raw || 0));
       rEl.value = v;
-      nEl.value = v;
+      if (!digitando) nEl.value = v;
       state[key] = v;
       fEl.style.width = pct(rEl) + "%";
       updateTooltip(v);
