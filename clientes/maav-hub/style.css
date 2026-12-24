@@ -701,6 +701,12 @@ div.slider-hints .slider-hint {
     border-radius: 22px;
   }
 
+  .cta-button {
+    gap: 12px;
+    padding: 13px 14px 13px 20px;
+    white-space: nowrap;
+  }
+
   .page-footer {
     padding: 28px 8px;
   }
