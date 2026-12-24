@@ -9,14 +9,13 @@ Mesmo modelo replicável usado no projeto `calculadora-consorcio-static`.
 
 ## Visual
 
-Tema escuro (fundo navy `#0B0E14`–`#0D1430`, grid sutil de fundo e alguns
-símbolos decorativos quase invisíveis atrás do hero), com o laranja
-`#F57500` da Maav como cor de destaque — inspirado no visual da calculadora
-de referência (Full Sales System), mas nas cores da marca. Como o fundo é
-escuro, o logo usado no topo é uma variante com o texto "maav" em branco
-(`assets/logo-horizontal-dark-theme.png`), gerada a partir do logo oficial
-recolorindo só a parte do texto (o restante da marca — engrenagem laranja e
-badge "hub" — continua idêntico ao original).
+`clientes/maav-hub` segue o padrão do site da Maav (`site-maav`, camada
+`assets/v4`): página branca, blocos azul-marinho arredondados, títulos finos
+em Manrope com destaque em negrito, números em Space Grotesk e botão laranja
+`#FF7900` com seta. O arquivo `visual.js` cuida só da barra de faturamento que
+aparece no celular; as contas ficam todas no `script.js`.
+
+`clientes/_modelo` ainda usa o visual escuro anterior.
 
 ## De onde vieram as fórmulas
 

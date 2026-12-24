@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculadora de Potencial de Growth - Maav Hub</title>
   <meta name="description" content="Descubra quanto sua operação pode faturar investindo em growth com a Maav Hub.">
-  <link rel="icon" href="assets/icon.png">
+  <link rel="icon" href="assets/maav-icone.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 
   <!-- ============================================================
@@ -28,23 +28,19 @@
        bem no início do <body>, como está aqui.
        ============================================================ -->
 
-  <div class="page">
+  <header class="page-header">
+    <div class="wrap">
+      <img src="assets/maav-escuro.png" alt="Maav Hub" width="439" height="152">
+    </div>
+  </header>
 
-    <!-- Símbolos decorativos sutis no fundo (puramente estético) -->
-    <span class="bg-symbol" aria-hidden="true" style="top:0; left:2%; font-size:5em;">R$</span>
-    <span class="bg-symbol" aria-hidden="true" style="top:8%; right:4%; font-size:3.5em;">%</span>
-    <span class="bg-symbol" aria-hidden="true" style="top:38%; left:1%; font-size:3em;">ROI</span>
-    <span class="bg-symbol" aria-hidden="true" style="bottom:12%; right:2%; font-size:4.5em;">2x</span>
-    <span class="bg-symbol" aria-hidden="true" style="bottom:2%; left:6%; font-size:3em;">CAC</span>
-
-    <header class="page-header">
-      <img src="assets/logo-horizontal-dark-theme.png" alt="Maav Hub">
-    </header>
+  <main class="page">
 
     <!-- ============================================================
          TEXTOS DA PÁGINA — edite à vontade o que está entre as tags.
          ============================================================ -->
     <section class="hero">
+      <img class="hero-gear" src="assets/engrenagem-tecnica.svg" alt="" aria-hidden="true">
       <span class="eyebrow">Calculadora de Resultados</span>
       <h1>Descubra o <span>potencial de faturamento</span> da sua operação</h1>
       <p>Simule seu funil de vendas com os benchmarks reais que a Maav Hub usa para escalar seus clientes.</p>
@@ -60,14 +56,14 @@
             <span class="label-text">Investimento por Mês</span>
             <div class="num-input-group">
               <span class="prefix">R$</span>
-              <input type="text" inputmode="numeric" class="num-input" id="numInvestimento">
+              <input type="text" inputmode="numeric" class="num-input" id="numInvestimento" aria-label="Investimento por Mês">
             </div>
           </div>
           <div class="slider-wrapper">
             <div class="slider-tooltip" id="tooltipInvestimento"></div>
             <div class="slider-track">
               <div class="slider-fill" id="fillInvestimento"></div>
-              <input type="range" class="slider-input" id="rangeInvestimento" min="1000" max="200000" step="1000" value="10000">
+              <input type="range" class="slider-input" id="rangeInvestimento" aria-label="Investimento por Mês" min="1000" max="200000" step="1000" value="10000">
             </div>
           </div>
           <div class="slider-minmax"><span>R$ 1.000</span><span>R$ 200.000</span></div>
@@ -79,14 +75,14 @@
             <span class="label-text">Custo por Lead Qualificado (MQL)</span>
             <div class="num-input-group">
               <span class="prefix">R$</span>
-              <input type="text" inputmode="numeric" class="num-input" id="numCustoMql">
+              <input type="text" inputmode="numeric" class="num-input" id="numCustoMql" aria-label="Custo por Lead Qualificado (MQL)">
             </div>
           </div>
           <div class="slider-wrapper">
             <div class="slider-tooltip" id="tooltipCustoMql"></div>
             <div class="slider-track">
               <div class="slider-fill" id="fillCustoMql"></div>
-              <input type="range" class="slider-input" id="rangeCustoMql" min="5" max="300" step="5" value="45">
+              <input type="range" class="slider-input" id="rangeCustoMql" aria-label="Custo por Lead Qualificado (MQL)" min="5" max="300" step="5" value="45">
             </div>
           </div>
           <div class="slider-minmax"><span>R$ 5</span><span>R$ 300</span></div>
@@ -97,7 +93,7 @@
           <div class="slider-card-top">
             <span class="label-text">Taxa de Agendamento</span>
             <div class="num-input-group">
-              <input type="text" inputmode="numeric" class="num-input" id="numTaxaAgend">
+              <input type="text" inputmode="numeric" class="num-input" id="numTaxaAgend" aria-label="Taxa de Agendamento">
               <span class="suffix">%</span>
             </div>
           </div>
@@ -105,7 +101,7 @@
             <div class="slider-tooltip" id="tooltipTaxaAgend"></div>
             <div class="slider-track">
               <div class="slider-fill" id="fillTaxaAgend"></div>
-              <input type="range" class="slider-input" id="rangeTaxaAgend" min="1" max="30" step="1" value="5">
+              <input type="range" class="slider-input" id="rangeTaxaAgend" aria-label="Taxa de Agendamento" min="1" max="30" step="1" value="5">
             </div>
           </div>
           <div class="slider-hints">
@@ -120,7 +116,7 @@
           <div class="slider-card-top">
             <span class="label-text">Taxa de Comparecimento</span>
             <div class="num-input-group">
-              <input type="text" inputmode="numeric" class="num-input" id="numTaxaComp">
+              <input type="text" inputmode="numeric" class="num-input" id="numTaxaComp" aria-label="Taxa de Comparecimento">
               <span class="suffix">%</span>
             </div>
           </div>
@@ -128,7 +124,7 @@
             <div class="slider-tooltip" id="tooltipTaxaComp"></div>
             <div class="slider-track">
               <div class="slider-fill" id="fillTaxaComp"></div>
-              <input type="range" class="slider-input" id="rangeTaxaComp" min="1" max="100" step="1" value="59">
+              <input type="range" class="slider-input" id="rangeTaxaComp" aria-label="Taxa de Comparecimento" min="1" max="100" step="1" value="59">
             </div>
           </div>
           <p class="slider-hints"><span class="slider-hint">Média entre 40% e 70%</span></p>
@@ -139,7 +135,7 @@
           <div class="slider-card-top">
             <span class="label-text">Taxa de Conversão</span>
             <div class="num-input-group">
-              <input type="text" inputmode="numeric" class="num-input" id="numTaxaConv">
+              <input type="text" inputmode="numeric" class="num-input" id="numTaxaConv" aria-label="Taxa de Conversão">
               <span class="suffix">%</span>
             </div>
           </div>
@@ -147,7 +143,7 @@
             <div class="slider-tooltip" id="tooltipTaxaConv"></div>
             <div class="slider-track">
               <div class="slider-fill" id="fillTaxaConv"></div>
-              <input type="range" class="slider-input" id="rangeTaxaConv" min="1" max="100" step="1" value="48">
+              <input type="range" class="slider-input" id="rangeTaxaConv" aria-label="Taxa de Conversão" min="1" max="100" step="1" value="48">
             </div>
           </div>
           <p class="slider-hints"><span class="slider-hint">Média entre 25% e 60%</span></p>
@@ -159,14 +155,14 @@
             <span class="label-text">Ticket Médio</span>
             <div class="num-input-group">
               <span class="prefix">R$</span>
-              <input type="text" inputmode="numeric" class="num-input" id="numTicketMedio">
+              <input type="text" inputmode="numeric" class="num-input" id="numTicketMedio" aria-label="Ticket Médio">
             </div>
           </div>
           <div class="slider-wrapper">
             <div class="slider-tooltip" id="tooltipTicketMedio"></div>
             <div class="slider-track">
               <div class="slider-fill" id="fillTicketMedio"></div>
-              <input type="range" class="slider-input" id="rangeTicketMedio" min="1000" max="500000" step="1000" value="60000">
+              <input type="range" class="slider-input" id="rangeTicketMedio" aria-label="Ticket Médio" min="1000" max="500000" step="1000" value="60000">
             </div>
           </div>
           <div class="slider-minmax"><span>R$ 1.000</span><span>R$ 500.000</span></div>
@@ -232,11 +228,22 @@
         href="#"
         target="_blank"
         rel="noopener noreferrer"
-      >CONVERSAR COM A MAAV HUB</a>
+      >Conversar com a Maav Hub<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
 
+  </main>
+
+  <footer class="page-footer">
+    <div class="wrap"><img src="assets/maav-branco.png" alt="Maav Hub" width="439" height="152"></div>
+  </footer>
+
+  <!-- Só no celular: mantém o faturamento à vista enquanto a pessoa mexe nos campos -->
+  <div class="mobile-result" id="mobileResult" aria-hidden="true">
+    <span>Faturamento</span>
+    <strong>R$ <span id="mobileFaturamento">–</span></strong>
   </div>
 
   <script src="script.js"></script>
+  <script src="visual.js"></script>
 </body>
 </html>
