@@ -6,7 +6,7 @@
    - Este arquivo também é usado, em cópia, na Calculadora de Growth (repositório calculadora-growth-maav). */
 (function () {
   "use strict";
-  var CFG = Object.assign({ destino: "/api/lead", logo: "/assets/logos/maav-branco.png" }, window.ACESSO_CFG), RAIZ = document.documentElement;
+  var CFG = Object.assign({ destino: "/api/lead", logo: "/assets/logos/maav-escuro.png" }, window.ACESSO_CFG), RAIZ = document.documentElement;
   var CH = "maav-acesso", FILA = "maav-acesso-fila", AGENDA = "https://app.maavhub.com.br/widget/booking/AFNvsvYbaat46YYcXY6j", POLITICA = "https://www.maav.com.br/politicaprivacidade";
   var DADOS = ["nome", "whatsapp", "email", "empresa", "papel", "vendedores", "faturamento"];
   var $ = function (s, c) { return (c || document).querySelector(s); };
@@ -86,7 +86,7 @@
     var viu = false, envio = null;
     var cad = maavFormulario({
       logo: LOGO, titulo: "Cadastro para usar: " + CFG.nome, botao: "Abrir",
-      perguntas: CAD.concat({ tipo: "aceite", titulo: "Para terminar", aceites: [
+      perguntas: CAD.concat({ tipo: "aceite", titulo: "Para *terminar*", aceites: [
         { nome: "consentimento", obrigatorio: true, erro: "Marque para abrir a ferramenta.", texto: 'Aceito que a Maav guarde meus dados e as respostas que eu der nas ferramentas gratuitas, conforme a <a href="' + POLITICA + '" target="_blank" rel="noopener">Política de Privacidade</a>.' },
         { nome: "contato_comercial", texto: "Quero que um especialista da Maav fale comigo pelo WhatsApp sobre o meu resultado. (Opcional)" }
       ] }),
@@ -119,7 +119,7 @@
     s.innerHTML = '<div class="mx-ap">' + topo + '<div class="mx-f"><h3>Confira e continue</h3>'
       + (A ? '<div class="mx-r" data-clarity-mask="true"></div>' : "") + '<p>' + (A ? "Faltam só duas perguntas rápidas." : "São poucas perguntas, uma por vez.") + '</p><button class="mx-b" type="button" data-abre>Continuar a aplicação' + SETA + "</button></div></div>";
     var cx = $(".mx-f", s), viuA = false, aviso = 'Ao enviar, você pede que a Maav fale com você pelo WhatsApp sobre o diagnóstico, conforme a <a href="' + POLITICA + '" target="_blank" rel="noopener">Política de Privacidade</a>.';
-    var perguntas = CAD.concat(Q.segmento, { nome: "objetivo", tipo: "longo", titulo: "O que você quer resolver primeiro?", opcional: true, exemplo: "Escreva em uma frase", atributos: 'maxlength="500"' });
+    var perguntas = CAD.concat(Q.segmento, { nome: "objetivo", tipo: "longo", titulo: "O que você quer *resolver primeiro*?", opcional: true, exemplo: "Escreva em uma frase", atributos: 'maxlength="500"' });
     var ap = maavFormulario({
       logo: LOGO, titulo: "Aplicação para o diagnóstico da Maav", perguntas: perguntas, aviso: aviso,
       ao: function () { if (!viuA) { viuA = true; ev("ferramenta_cta", { destino: "aplicacao" }); } },
