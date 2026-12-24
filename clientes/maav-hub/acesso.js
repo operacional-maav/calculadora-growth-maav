@@ -1,6 +1,7 @@
 /* Acesso às ferramentas: a pessoa se cadastra na página de apresentação, o cadastro é gravado e só então a ferramenta abre.
    No fim, a aplicação para o diagnóstico já vem com os dados do cadastro.
    - A classe "tem-acesso" no <html> troca a apresentação (.so-lp) pela ferramenta (.so-uso). Quem volta não preenche de novo.
+   - Versão de um nicho (só pelo link do anúncio): ACESSO_CFG leva também { versao, segmento }. A versão vai em todos os envios, e o segmento não é perguntado.
    - window.ACESSO_CFG: { slug, nome, destino, logo }. O destino só responde 2xx depois de gravar e ignora id repetido.
    - As perguntas abrem no padrão da Maav, em tela cheia: ver /assets/formulario/formulario.js, que precisa vir antes deste.
    - Este arquivo também é usado, em cópia, na Calculadora de Growth (repositório calculadora-growth-maav). */
@@ -13,7 +14,7 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var le = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   var poe = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: vale só nesta visita */ } };
-  var ev = function (event, x) { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event, ferramenta: CFG.slug }, x)); };
+  var ev = function (event, x) { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: event, ferramenta: CFG.slug }, CFG.versao ? { versao: CFG.versao } : {}, x)); };
   var novoId = function () { return window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2); };
   var fone = function (v) { var d = String(v || "").replace(/\D/g, ""); return d.length > 11 && d.indexOf("55") === 0 ? d.slice(2) : d; };
   var fonar = function (v) { var d = fone(v).slice(0, 11), k = d.length > 10 ? 7 : 6; return !d ? "" : d.length < 3 ? "(" + d : "(" + d.slice(0, 2) + ") " + (d.length <= k ? d.slice(2) : d.slice(2, k) + "-" + d.slice(k)); };
@@ -51,8 +52,13 @@
     }
     esvaziando = false;
   }
+  // Última classificação da pessoa, em qualquer formulário: abre ou fecha a agenda (ver /assets/agenda.js).
+  var MQL = null;
+  function marca(mql) { MQL = !!mql; ["sessionStorage", "localStorage"].forEach(function (s) { try { window[s].setItem("maav-mql", mql ? "1" : "0"); } catch (e) { /* sem armazenamento */ } }); }
+  function ehMql() { try { var v = localStorage.getItem("maav-mql"); if (v) return v === "1"; } catch (e) { /* sem armazenamento */ } return !!MQL; }
   function gravou(p, x) {
-    if (window.maavEvento) maavEvento("lead", { formulario: "ferramenta-" + p.ferramenta, mql: !!x.mql });
+    marca(x.mql);
+    if (window.maavEvento) maavEvento("lead", { formulario: "ferramenta-" + p.ferramenta + (p.versao ? "-" + p.versao : ""), mql: !!x.mql });
     ev("ferramenta_lead", { event_id: p.id });
   }
 
@@ -61,7 +67,7 @@
   var pagina = function () { return location.host === "www.maav.com.br" ? location.pathname : location.origin + location.pathname; };
   function corpo(c, x) {
     var d = {}; DADOS.forEach(function (k) { d[k] = c[k] || null; }); d.whatsapp = "55" + fone(c.whatsapp);
-    return Object.assign({ id: novoId(), data: new Date().toISOString() }, d, { consentimento: true, contato_comercial: !!c.contato_comercial, textos_aceitos: c.textos || [], origem: origem, pagina: pagina() }, x);
+    return Object.assign({ id: novoId(), data: new Date().toISOString() }, d, { consentimento: true, contato_comercial: !!c.contato_comercial, textos_aceitos: c.textos || [], origem: origem, pagina: pagina() }, CFG.versao ? { versao: CFG.versao } : {}, CFG.segmento ? { segmento: CFG.segmento } : {}, x);
   }
 
   /* ---------- formulários ---------- */
@@ -110,32 +116,40 @@
 
   /* ---------- aplicação para o diagnóstico, no fim ---------- */
   var SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  var agenda = function (mql) { return mql ? '<a class="mx-b" href="' + AGENDA + '" target="_blank" rel="noopener">Já escolher um horário' + SETA + "</a>" : ""; };
-  function aplicacao(mostra) {
+  // Convite para quem é MQL. A avaliação é a do servidor (faturamento, cargo e tamanho do time): não prometer resultado nem dizer que alguém já analisou a empresa.
+  function convite() {
+    var cons = /cons[oó]rcio/i.test((CFG.versao || "") + (CFG.segmento || ""));
+    return '<div><p class="mx-tag">Perfil avaliado pela inteligência da Maav</p><h2>' + (cons ? "A sua operação tem o perfil <b>das empresas de consórcio que ajudamos.</b>" : "A sua empresa tem o perfil <b>das empresas que ajudamos.</b>") + "</h2><p>Nossa inteligência avaliou as respostas do seu cadastro. Pelo perfil, queremos convidar você para um diagnóstico com um especialista da Maav.</p><ol><li><b>A sua operação em análise.</b> " + (cons ? "Origem dos leads, atendimento, funil e time de vendas de consórcio" : "Canais, funil e time comercial") + ", a partir do resultado desta ferramenta.</li><li><b>Os gargalos à vista.</b> Onde as vendas travam hoje, em ordem de prioridade.</li><li><b>Um plano de 90 dias.</b> O que fazer primeiro na sua empresa.</li></ol></div>";
+  }
+  function aplicacao(mostra, agora) {
     var s = $("#aplicacao"); if (!s) return; s.hidden = !mostra; if (!mostra || s.dataset.ok) return; s.dataset.ok = "1";
     var c = (A && A.c) || {}, ja = A && A.aplicou;
-    var topo = '<div><h2>Aplicação para o <b>diagnóstico da Maav</b></h2><p>Você já tem o resultado. No diagnóstico, um estrategista da Maav analisa a sua operação com você, acha a causa e mostra por onde começar.</p><ol><li><b>Você envia a aplicação.</b> Os dados do cadastro e o resultado da ferramenta já vão juntos.</li><li><b>A gente analisa.</b> Canais, funil e time comercial, antes da conversa.</li><li><b>Falamos com você.</b> Em até 1 dia útil, pelo WhatsApp.</li></ol></div>';
-    if (ja) { s.innerHTML = '<div class="mx-ap">' + topo + '<div class="mx-f mx-ok"><h3>A sua aplicação já foi recebida</h3><p>Enviada em ' + new Date(ja.em).toLocaleDateString("pt-BR") + ". Retornamos em até 1 dia útil, pelo WhatsApp que você informou.</p>" + agenda(ja.mql) + "</div></div>"; return; }
-    s.innerHTML = '<div class="mx-ap">' + topo + '<div class="mx-f"><h3>Confira e continue</h3>'
-      + (A ? '<div class="mx-r" data-clarity-mask="true"></div>' : "") + '<p>' + (A ? "Faltam só duas perguntas rápidas." : "São poucas perguntas, uma por vez.") + '</p><button class="mx-b" type="button" data-abre>Continuar a aplicação' + SETA + "</button></div></div>";
+    var mql = ehMql(), topo = mql ? convite() : '<div><h2>Aplicação para o <b>diagnóstico da Maav</b></h2><p>Você já tem o resultado. No diagnóstico, um estrategista da Maav analisa a sua operação com você, acha a causa e mostra por onde começar.</p><ol><li><b>Você envia a aplicação.</b> Os dados do cadastro e o resultado da ferramenta já vão juntos.</li><li><b>A gente analisa.</b> Canais, funil e time comercial, antes da conversa.</li><li><b>Falamos com você.</b> Em até 1 dia útil, pelo WhatsApp.</li></ol></div>';
+    if (ja) {
+      s.innerHTML = '<div class="mx-ap">' + topo + '<div class="mx-f mx-ok"><h3 tabindex="-1">' + (mql ? "Falta só escolher o horário" : agora ? "Recebemos a sua aplicação" : "A sua aplicação já foi recebida") + "</h3><p>"
+        + (agora ? (mql ? "Recebemos a sua aplicação. " : "") : "Aplicação enviada em " + new Date(ja.em).toLocaleDateString("pt-BR") + ". ")
+        + (mql ? 'Escolha o dia e a hora da conversa com o especialista.</p><a class="mx-b" href="' + AGENDA + '" target="_blank" rel="noopener">Agendar meu diagnóstico' + SETA + '</a><p class="mx-n">Se preferir, espere: r' : "R") + "etornamos em até 1 dia útil, pelo WhatsApp que você informou.</p></div></div>";
+      if (agora) { $("h3", s).focus({ preventScroll: true }); $(".mx-ok", s).scrollIntoView({ block: "center", behavior: suave() }); }
+      return;
+    }
+    s.innerHTML = '<div class="mx-ap">' + topo + '<div class="mx-f"><h3>' + (mql ? "Aceite o seu convite" : "Confira e continue") + "</h3>"
+      + (A ? '<div class="mx-r" data-clarity-mask="true"></div>' : "") + '<p>' + (A ? (CFG.segmento ? "Falta só uma pergunta rápida." : "Faltam só duas perguntas rápidas.") + (mql ? " Em seguida, você escolhe o horário." : "") : "São poucas perguntas, uma por vez.") + '</p><button class="mx-b" type="button" data-abre>' + (mql ? "Quero meu diagnóstico" : "Continuar a aplicação") + SETA + "</button></div></div>";
     var cx = $(".mx-f", s), viuA = false, aviso = 'Ao enviar, você pede que a Maav fale com você pelo WhatsApp sobre o diagnóstico, conforme a <a href="' + POLITICA + '" target="_blank" rel="noopener">Política de Privacidade</a>.';
-    var perguntas = CAD.concat(Q.segmento, { nome: "objetivo", tipo: "longo", titulo: "O que você quer *resolver primeiro*?", opcional: true, exemplo: "Escreva em uma frase", atributos: 'maxlength="500"' });
+    var perguntas = CAD.concat(CFG.segmento ? [] : Q.segmento, { nome: "objetivo", tipo: "longo", titulo: "O que você quer *resolver primeiro*?", opcional: true, exemplo: "Escreva em uma frase", atributos: 'maxlength="500"' });
     var ap = maavFormulario({
       logo: LOGO, titulo: "Aplicação para o diagnóstico da Maav", perguntas: perguntas, aviso: aviso,
       ao: function () { if (!viuA) { viuA = true; ev("ferramenta_cta", { destino: "aplicacao" }); } },
       enviar: async function (d) {
         var n = le1(d), r = (window.ACESSO.resumo && window.ACESSO.resumo()) || {}, o = d.objetivo;
         n.textos = [aviso.replace(/<[^>]+>/g, "")]; n.contato_comercial = true;
-        var p = corpo(n, { id: d.id, formulario: "diagnostico-site", segmento: d.segmento, objetivo: o, respostas: r.respostas || null, resultado: r.resultado || null, abordagem_sdr: r.abordagem_sdr || null,
+        var p = corpo(n, { id: d.id, formulario: "diagnostico-site", segmento: CFG.segmento || d.segmento, objetivo: o, respostas: r.respostas || null, resultado: r.resultado || null, abordagem_sdr: r.abordagem_sdr || null,
           resumo: ["Aplicação feita no fim da ferramenta: " + CFG.nome].concat(o ? ["Quer resolver primeiro: " + o] : [], r.texto ? ["Resultado na ferramenta: " + r.texto] : []) });
-        var x = await mandaDuas(p);
+        var x = await mandaDuas(p); marca(x.mql);
         if (window.maavEvento) maavEvento("lead", { formulario: "diagnostico-site", mql: !!x.mql }); ev("ferramenta_aplicacao", { event_id: d.id });
         A = Object.assign(A || { em: p.data }, { c: Object.assign({}, (A && A.c) || {}, le1(d)), aplicou: { em: p.data, mql: !!x.mql } }); poe(CH, A);
         return x;
       },
-      fim: function (x) { return { fechar: function () {
-        var k = document.createElement("div"); k.className = "mx-f mx-ok"; k.innerHTML = '<h3 tabindex="-1">Recebemos a sua aplicação</h3><p>Retornamos em até 1 dia útil, pelo WhatsApp que você informou.</p>' + agenda(x.mql); cx.replaceWith(k); $("h3", k).focus({ preventScroll: true }); k.scrollIntoView({ block: "center", behavior: suave() });
-      } }; },
+      fim: function () { return { fechar: function () { delete s.dataset.ok; aplicacao(true, true); } }; },
       falha: recusa
     });
     if (A) {

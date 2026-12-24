@@ -17,6 +17,7 @@ html:not(.tem-acesso) .so-uso,html.tem-acesso .so-lp{display:none!important}
 .mx-ap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:56px;align-items:start;max-width:1180px;margin:auto}
 .mx-ap h2{margin:0;color:#fff;font-size:clamp(28px,3.2vw,42px);font-weight:300;line-height:1.12;letter-spacing:-.03em;text-wrap:balance}.mx-ap h2 b{font-weight:800}.mx-ap h2+p{margin:18px 0 0;font-size:17px;max-width:52ch;color:inherit}
 .mx-ap ol{list-style:none;margin:28px 0 0;padding:0;max-width:52ch;counter-reset:p}.mx-ap li{position:relative;margin:0;padding:14px 0 14px 40px;border-top:1px solid rgba(255,255,255,.14);counter-increment:p}.mx-ap li::before{content:counter(p);position:absolute;left:0;top:14px;font-weight:800;color:#FF963D}.mx-ap li b{color:#fff}
+#aplicacao .mx-tag{margin:0 0 14px;color:#FF963D;font-size:14px;font-weight:600}#aplicacao .mx-tag+h2+p{margin:18px 0 0;font-size:17px;max-width:52ch;color:inherit}.mx-f .mx-n{margin:12px 0 0;font-size:14px;color:#526078}
 @media (max-width:980px){.mx-ap{grid-template-columns:minmax(0,1fr);gap:30px}}
 @media (max-width:880px){#aplicacao{width:calc(100% - 20px);margin:10px auto;padding:44px 16px 16px;border-radius:22px}.mx-ap>div:first-child{padding:0 6px}#mx-quem{width:calc(100% - 40px)}}
 @media (max-width:480px){.mx-f,#acesso.mx-f{padding:22px 16px;border-radius:18px}}
