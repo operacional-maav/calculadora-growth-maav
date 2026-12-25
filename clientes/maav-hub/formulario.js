@@ -3,6 +3,7 @@
    Visual igual ao da primeira dobra do site (barra branca e painel azul-marinho). Trechos entre *asteriscos* nos títulos saem em negrito.
    Uso: const f = maavFormulario({ logo, etiqueta, titulo, textos, perguntas, aviso, enviar, fim }); f.abrir();
    - perguntas: { nome, titulo, tipo: 'texto' | 'longo' | 'whatsapp' | 'email' | 'escolha' | 'aceite', opcoes, exemplo, atributos, ajuda, erro, opcional }
+     No tipo 'escolha', outro: { nome, rotulo, erro } abre um campo de texto quando a pessoa escolhe a última opção ("Outro") e grava em dados[outro.nome].
      No tipo 'aceite': aceites: [{ nome, texto (HTML), obrigatorio, erro }]. Os textos marcados vão em dados.textos_aceitos.
    - enviar(dados): só pode resolver depois que o servidor confirmar a gravação.
    - fim(retorno, dados): { titulo, texto, ir } mostra a mensagem e troca de página, ou { fechar: função } fecha e segue na mesma página.
@@ -52,6 +53,7 @@
   .op:has(input:focus-visible){outline:2px solid #FF7900;outline-offset:2px}
   @media(hover:hover){.op:hover{color:#fff;border-color:#FF963D;background:#12224A}.op:has(input:checked):hover{background:rgba(255,121,0,.2)}}
   @media(min-width:641px){.ops.duas{grid-auto-flow:column;grid-template-rows:repeat(var(--l),auto);grid-template-columns:1fr 1fr}}
+  .ou{display:block;margin-top:18px}.ou span{display:block;font-size:15px;font-weight:600;color:#D2D9E5}
   .ck{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin-top:10px;border:1px solid #2F4060;border-radius:12px;background:rgba(13,25,48,.72);cursor:pointer;font-size:16px;color:#E3E8F1}
   .ck input{flex:none;width:24px;height:24px;margin:0;accent-color:#FF7900}.ck a{color:#fff}
   .ck:has(input:checked){border-color:#FF7900}
@@ -110,7 +112,8 @@
     whatsapp: { nome: 'whatsapp', tipo: 'whatsapp', titulo: 'Qual é o seu *WhatsApp*?' },
     papel: { nome: 'papel', tipo: 'escolha', titulo: 'Qual é o seu *cargo*?', opcoes: ['Sócio ou dono', 'Diretor ou gerente comercial', 'Marketing', 'Vendedor ou pré-vendas', 'Outro'] },
     empresa: { nome: 'empresa', tipo: 'texto', titulo: 'Qual é o *nome da sua empresa*?', exemplo: 'Nome da empresa', atributos: 'autocomplete="organization" maxlength="160"', erro: 'Escreva o nome da empresa.' },
-    segmento: { nome: 'segmento', tipo: 'escolha', titulo: 'Em qual *segmento* a empresa atua?', opcoes: ['Consórcio', 'Imobiliário', 'Seguros / financeiro', 'Serviços B2B', 'Educação', 'Outro'] },
+    segmento: { nome: 'segmento', tipo: 'escolha', titulo: 'Em qual *segmento* a empresa atua?', opcoes: ['Consórcio', 'Clínica ou saúde', 'Imobiliário', 'Seguros / financeiro', 'Serviços B2B', 'Tecnologia', 'Educação', 'Outro'],
+      outro: { nome: 'segmento_outro', rotulo: 'Qual é o segmento?', erro: 'Escreva o segmento da empresa.' } },
     vendedores: { nome: 'vendedores', tipo: 'escolha', titulo: 'Qual é o tamanho do seu *time comercial*?', opcoes: ['Só eu', '2 a 5', '6 a 10', '11 a 30', 'Mais de 30'] },
     faturamento: { nome: 'faturamento', tipo: 'escolha', titulo: 'Qual é o *faturamento médio mensal* da empresa?', opcoes: ['Até R$ 20 mil', 'R$ 20 mil a R$ 30 mil', 'R$ 30 mil a R$ 40 mil', 'R$ 40 mil a R$ 70 mil', 'R$ 70 mil a R$ 100 mil', 'R$ 100 mil a R$ 250 mil', 'R$ 250 mil a R$ 500 mil', 'Acima de R$ 500 mil'] }
   };
@@ -126,7 +129,7 @@
       return `<div class="tela" data-i="${i}" hidden>` + (p.tipo === 'aceite'
         ? `<fieldset ${desc}><legend class="per">${tit}</legend>${p.aceites.map(a => `<label class="ck"><input type="checkbox" name="${a.nome}"><span>${a.texto}</span></label>`).join('')}</fieldset>`
         : p.tipo === 'escolha'
-        ? `<fieldset ${desc}><legend class="per">${tit}</legend><div class="ops${p.opcoes.length > 5 ? ' duas' : ''}" style="--l:${Math.ceil(p.opcoes.length / 2)}">${p.opcoes.map(o => `<label class="op"><span>${esc(o)}</span><input type="radio" name="${p.nome}" value="${esc(o)}"><i></i></label>`).join('')}</div></fieldset>`
+        ? `<fieldset ${desc}><legend class="per">${tit}</legend><div class="ops${p.opcoes.length > 5 ? ' duas' : ''}" style="--l:${Math.ceil(p.opcoes.length / 2)}">${p.opcoes.map(o => `<label class="op"><span>${esc(o)}</span><input type="radio" name="${p.nome}" value="${esc(o)}"><i></i></label>`).join('')}</div>${p.outro ? `<label class="ou" hidden><span>${esc(p.outro.rotulo)}</span><input class="cx" name="${p.outro.nome}" type="text" maxlength="60" autocomplete="off" enterkeyhint="next" data-clarity-mask="true" aria-describedby="e${i}"></label>` : ''}</fieldset>`
         : `<label class="per" for="c${i}">${tit}</label>${p.tipo === 'longo' ? `<textarea ${at}></textarea>` : `<input ${at} enterkeyhint="next">`}`) + fimTela + '</div>';
     };
     raiz.innerHTML = `<style>${CSS}</style><dialog aria-label="${esc(cfg.titulo.replace(/\*/g, ''))}"><form novalidate>
@@ -143,14 +146,20 @@
     const tela = i => raiz.querySelector(`.tela[data-i="${i}"]`);
     const valor = p => { const c = form.elements[p.nome]; return (c && c.value || '').trim(); };
     const erro = (i, t) => { tela(i).querySelector('.er').textContent = t; const c = tela(i).querySelector('.cx'); if (c) c.setAttribute('aria-invalid', String(!!t)); };
+    // A última opção de uma pergunta com "outro" pede o texto.
+    const pedeTexto = p => !!p.outro && valor(p) === p.opcoes[p.opcoes.length - 1];
+    const mostraOutro = i => { const p = P[i - 1]; if (p && p.outro) tela(i).querySelector('.ou').hidden = !pedeTexto(p); };
     const confere = i => { const p = P[i - 1]; let t = '';
       if (p.tipo === 'aceite') { const a = p.aceites.find(a => a.obrigatorio && !form.elements[a.nome].checked); t = a ? a.erro : ''; }
-      else { const v = valor(p); if (v ? !T(p).ok(v) : !p.opcional) t = p.erro || T(p).erro; }
+      else { const v = valor(p); if (v ? !T(p).ok(v) : !p.opcional) t = p.erro || T(p).erro; else if (pedeTexto(p) && valor(p.outro).length < 2) t = p.outro.erro; }
       erro(i, t); return !t; };
-    const foca = () => { const t = tela(n), c = t.querySelector('.cx, input:checked') || t.querySelector('input, [tabindex]'); if (c) c.focus({ preventScroll: true }); };
+    const foca = () => { const t = tela(n), c = t.querySelector('.ou:not([hidden]) .cx') || t.querySelector(':not(.ou) > .cx, input:checked') || t.querySelector('input, [tabindex]'); if (c) c.focus({ preventScroll: true }); };
+    // No celular o campo do "Outro" fica abaixo da lista: rola até ele.
+    const focaOutro = () => { if (!n || !P[n - 1].outro || !pedeTexto(P[n - 1])) return; foca(); const b = () => { rola.scrollTop = rola.scrollHeight; }; b(); setTimeout(b, 350); };
     function vai(i) {
       clearTimeout(avanco); n = i;
       raiz.querySelectorAll('.tela').forEach(t => { const s = +t.dataset.i === i; t.hidden = !s; t.classList.toggle('entra', s); });
+      mostraOutro(i);
       const fim = i === FIM, feito = fim ? P.length : i;
       $('.pg i').style.width = Math.max(4, feito / P.length * 100) + '%'; $('.pg').setAttribute('aria-valuenow', feito);
       $('.et span').textContent = i === 0 ? cfg.etiqueta || '' : `Pergunta ${i} de ${P.length}`; $('.et').hidden = fim || (i === 0 && !cfg.etiqueta);
@@ -165,7 +174,7 @@
       ocupado = true; seguir.disabled = voltar.disabled = true; seguir.textContent = 'Enviando'; form.setAttribute('aria-busy', 'true');
       try {
         const d = { id }; P.forEach(p => {
-          if (p.tipo !== 'aceite') { d[p.nome] = valor(p); return; }
+          if (p.tipo !== 'aceite') { d[p.nome] = valor(p); if (pedeTexto(p)) d[p.outro.nome] = valor(p.outro); return; }
           const marcados = p.aceites.map(a => form.elements[a.nome]).filter(c => c.checked);
           p.aceites.forEach(a => { d[a.nome] = form.elements[a.nome].checked; }); d.textos_aceitos = marcados.map(c => c.nextElementSibling.textContent.trim());
         });
@@ -181,18 +190,19 @@
         if (!k && x.botao) { const b = document.createElement('button'); b.type = 'button'; b.textContent = x.botao.texto; b.onclick = () => sair(x.botao.acao); tela(n).querySelector('.er').append(b); }
       } finally { ocupado = false; seguir.disabled = voltar.disabled = false; if (n === P.length) seguir.innerHTML = (cfg.botao || 'Enviar') + SETA; form.removeAttribute('aria-busy'); }
     }
-    const adiante = () => { if (ocupado || n === FIM) return; if (n && !confere(n)) { foca(); return; } if (n === P.length) envia(); else vai(n + 1); };
+    const adiante = () => { if (ocupado || n === FIM) return; if (n && !confere(n)) { foca(); focaOutro(); return; } if (n === P.length) envia(); else vai(n + 1); };
     form.addEventListener('submit', e => { e.preventDefault(); adiante(); });
     voltar.onclick = () => { if (!ocupado && n) vai(n - 1); };
     form.addEventListener('input', e => {
       const t = e.target; if (t.type === 'tel' && t.selectionStart === t.value.length) t.value = mascara(t.value);
       if (t.getAttribute('aria-invalid') === 'true') confere(n);
-      if (t.type === 'radio' || t.type === 'checkbox') erro(n, '');
+      if (t.type === 'radio' || t.type === 'checkbox') { erro(n, ''); mostraOutro(n); }
     });
     // Toque ou clique na opção já avança. Pelo teclado, as setas só escolhem e o Enter avança.
     form.addEventListener('click', e => {
       if (!(e.target.type === 'radio')) return;
       if (e.detail === 0 && !toque) return; toque = false;
+      if (pedeTexto(P[n - 1])) { clearTimeout(avanco); mostraOutro(n); focaOutro(); return; }
       if (n < P.length) { clearTimeout(avanco); avanco = setTimeout(adiante, 220); }
     });
     let toque = false;
@@ -203,7 +213,7 @@
     const vv = window.visualViewport, mede = () => { dlg.style.setProperty('--alto', vv.height + 'px'); dlg.style.top = Math.max(0, Math.min(vv.offsetTop, innerHeight - vv.height)) + 'px'; };
     function abrir(o) {
       if (dlg.open) return; o = o || {};
-      if (o.valores) P.forEach(p => { if (o.valores[p.nome] && !valor(p)) form.elements[p.nome].value = p.tipo === 'whatsapp' ? mascara(o.valores[p.nome]) : o.valores[p.nome]; });
+      if (o.valores) P.forEach(p => { if (p.outro && o.valores[p.outro.nome] && !valor(p.outro)) form.elements[p.outro.nome].value = o.valores[p.outro.nome]; if (o.valores[p.nome] && !valor(p)) form.elements[p.nome].value = p.tipo === 'whatsapp' ? mascara(o.valores[p.nome]) : o.valores[p.nome]; });
       rolagem = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden';
       if (vv) { mede(); vv.addEventListener('resize', mede); vv.addEventListener('scroll', mede); }
       if (o.historico !== false) { history.pushState({ maavFormulario: 1 }, '', o.hash || location.href); noHistorico = true; }

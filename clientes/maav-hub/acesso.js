@@ -1,7 +1,7 @@
 /* Acesso às ferramentas: a pessoa se cadastra na página de apresentação, o cadastro é gravado e só então a ferramenta abre.
    No fim, a aplicação para o diagnóstico já vem com os dados do cadastro.
    - A classe "tem-acesso" no <html> troca a apresentação (.so-lp) pela ferramenta (.so-uso). Quem volta não preenche de novo.
-   - Versão de um nicho (só pelo link do anúncio): ACESSO_CFG leva também { versao, segmento }. A versão vai em todos os envios, e o segmento não é perguntado.
+   - Versão de um nicho (só pelo link do anúncio): ACESSO_CFG leva também { versao, segmento }. A versão vai em todos os envios, e o segmento não é perguntado, mas vai no envio.
    - window.ACESSO_CFG: { slug, nome, destino, logo }. O destino só responde 2xx depois de gravar e ignora id repetido.
    - As perguntas abrem no padrão da Maav, em tela cheia: ver /assets/formulario/formulario.js, que precisa vir antes deste.
    - Este arquivo também é usado, em cópia, na Calculadora de Growth (repositório calculadora-growth-maav). */
@@ -9,7 +9,7 @@
   "use strict";
   var CFG = Object.assign({ destino: "/api/lead", logo: "/assets/logos/maav-escuro.png" }, window.ACESSO_CFG), RAIZ = document.documentElement;
   var CH = "maav-acesso", FILA = "maav-acesso-fila", AGENDA = "https://app.maavhub.com.br/widget/booking/AFNvsvYbaat46YYcXY6j", POLITICA = "https://www.maav.com.br/politicaprivacidade";
-  var DADOS = ["nome", "whatsapp", "email", "empresa", "papel", "vendedores", "faturamento"];
+  var DADOS = ["nome", "whatsapp", "email", "empresa", "papel", "vendedores", "faturamento", "segmento", "segmento_outro"];
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var le = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -67,13 +67,15 @@
   var pagina = function () { return location.host === "www.maav.com.br" ? location.pathname : location.origin + location.pathname; };
   function corpo(c, x) {
     var d = {}; DADOS.forEach(function (k) { d[k] = c[k] || null; }); d.whatsapp = "55" + fone(c.whatsapp);
-    return Object.assign({ id: novoId(), data: new Date().toISOString() }, d, { consentimento: true, contato_comercial: !!c.contato_comercial, textos_aceitos: c.textos || [], origem: origem, pagina: pagina() }, CFG.versao ? { versao: CFG.versao } : {}, CFG.segmento ? { segmento: CFG.segmento } : {}, x);
+    return Object.assign({ id: novoId(), data: new Date().toISOString() }, d, { consentimento: true, contato_comercial: !!c.contato_comercial, textos_aceitos: c.textos || [], origem: origem, pagina: pagina() }, CFG.versao ? { versao: CFG.versao } : {}, x);
   }
 
   /* ---------- formulários ---------- */
   var Q = window.maavPerguntas, LOGO = { src: CFG.logo, alt: "Maav" };
-  var CAD = [Q.nome, Object.assign({}, Q.email, { opcional: true, erro: "Digite um e-mail válido ou deixe em branco." }), Q.whatsapp, Q.papel, Q.empresa, Q.vendedores, Q.faturamento];
-  var le1 = function (d) { var c = {}; DADOS.forEach(function (k) { c[k] = d[k] || ""; }); c.whatsapp = fone(c.whatsapp); c.email = c.email.toLowerCase(); return c; };
+  // SEM_SEG: cadastro sem a pergunta do segmento, para as páginas de um nicho e para quem se cadastrou antes de ela existir.
+  var SEM_SEG = [Q.nome, Object.assign({}, Q.email, { opcional: true, erro: "Digite um e-mail válido ou deixe em branco." }), Q.whatsapp, Q.papel, Q.empresa, Q.vendedores, Q.faturamento];
+  var CAD = CFG.segmento ? SEM_SEG : SEM_SEG.slice(0, 5).concat(Q.segmento, SEM_SEG.slice(5));
+  var le1 = function (d) { var c = {}; DADOS.forEach(function (k) { c[k] = d[k] || ""; }); c.whatsapp = fone(c.whatsapp); c.email = c.email.toLowerCase(); if (!c.segmento) { c.segmento = (A && A.c.segmento) || CFG.segmento || ""; c.segmento_outro = (A && A.c.segmento_outro) || ""; } return c; };
   var recusa = function (e) { return e.status === 400 && DADOS.indexOf(e.campo) >= 0 ? { campo: e.campo } : null; };
 
   /* ---------- cadastro, antes da ferramenta ---------- */
@@ -94,6 +96,7 @@
       logo: LOGO, titulo: "Cadastro para usar: " + CFG.nome, botao: "Abrir",
       perguntas: CAD.concat({ tipo: "aceite", titulo: "Para *terminar*", aceites: [
         { nome: "consentimento", obrigatorio: true, erro: "Marque para abrir a ferramenta.", texto: 'Aceito que a Maav guarde meus dados e as respostas que eu der nas ferramentas gratuitas, conforme a <a href="' + POLITICA + '" target="_blank" rel="noopener">Política de Privacidade</a>.' },
+        { nome: "aceite_conteudo", texto: "Quero receber conteúdos e convites da Maav por e-mail e WhatsApp. Posso sair quando quiser. (Opcional)" },
         { nome: "contato_comercial", texto: "Quero que um especialista da Maav fale comigo pelo WhatsApp sobre o meu resultado. (Opcional)" }
       ] }),
       ao: function () { if (!viu) { viu = true; ev("ferramenta_captura"); } },
@@ -123,7 +126,7 @@
   }
   function aplicacao(mostra, agora) {
     var s = $("#aplicacao"); if (!s) return; s.hidden = !mostra; if (!mostra || s.dataset.ok) return; s.dataset.ok = "1";
-    var c = (A && A.c) || {}, ja = A && A.aplicou;
+    var c = (A && A.c) || {}, ja = A && A.aplicou, falta = !!A && !CFG.segmento && !c.segmento;
     var mql = ehMql(), topo = mql ? convite() : '<div><h2>Aplicação para o <b>diagnóstico da Maav</b></h2><p>Você já tem o resultado. No diagnóstico, um estrategista da Maav analisa a sua operação com você, acha a causa e mostra por onde começar.</p><ol><li><b>Você envia a aplicação.</b> Os dados do cadastro e o resultado da ferramenta já vão juntos.</li><li><b>A gente analisa.</b> Canais, funil e time comercial, antes da conversa.</li><li><b>Falamos com você.</b> Em até 1 dia útil, pelo WhatsApp.</li></ol></div>';
     if (ja) {
       s.innerHTML = '<div class="mx-ap">' + topo + '<div class="mx-f mx-ok"><h3 tabindex="-1">' + (mql ? "Falta só escolher o horário" : agora ? "Recebemos a sua aplicação" : "A sua aplicação já foi recebida") + "</h3><p>"
@@ -133,16 +136,16 @@
       return;
     }
     s.innerHTML = '<div class="mx-ap">' + topo + '<div class="mx-f"><h3>' + (mql ? "Aceite o seu convite" : "Confira e continue") + "</h3>"
-      + (A ? '<div class="mx-r" data-clarity-mask="true"></div>' : "") + '<p>' + (A ? (CFG.segmento ? "Falta só uma pergunta rápida." : "Faltam só duas perguntas rápidas.") + (mql ? " Em seguida, você escolhe o horário." : "") : "São poucas perguntas, uma por vez.") + '</p><button class="mx-b" type="button" data-abre>' + (mql ? "Quero meu diagnóstico" : "Continuar a aplicação") + SETA + "</button></div></div>";
+      + (A ? '<div class="mx-r" data-clarity-mask="true"></div>' : "") + '<p>' + (A ? (falta ? "Faltam só duas perguntas rápidas." : "Falta só uma pergunta rápida.") + (mql ? " Em seguida, você escolhe o horário." : "") : "São poucas perguntas, uma por vez.") + '</p><button class="mx-b" type="button" data-abre>' + (mql ? "Quero meu diagnóstico" : "Continuar a aplicação") + SETA + "</button></div></div>";
     var cx = $(".mx-f", s), viuA = false, aviso = 'Ao enviar, você pede que a Maav fale com você pelo WhatsApp sobre o diagnóstico, conforme a <a href="' + POLITICA + '" target="_blank" rel="noopener">Política de Privacidade</a>.';
-    var perguntas = CAD.concat(CFG.segmento ? [] : Q.segmento, { nome: "objetivo", tipo: "longo", titulo: "O que você quer *resolver primeiro*?", opcional: true, exemplo: "Escreva em uma frase", atributos: 'maxlength="500"' });
+    var base = falta ? SEM_SEG.concat(Q.segmento) : CAD, perguntas = base.concat({ nome: "objetivo", tipo: "longo", titulo: "O que você quer *resolver primeiro*?", opcional: true, exemplo: "Escreva em uma frase", atributos: 'maxlength="500"' });
     var ap = maavFormulario({
       logo: LOGO, titulo: "Aplicação para o diagnóstico da Maav", perguntas: perguntas, aviso: aviso,
       ao: function () { if (!viuA) { viuA = true; ev("ferramenta_cta", { destino: "aplicacao" }); } },
       enviar: async function (d) {
         var n = le1(d), r = (window.ACESSO.resumo && window.ACESSO.resumo()) || {}, o = d.objetivo;
         n.textos = [aviso.replace(/<[^>]+>/g, "")]; n.contato_comercial = true;
-        var p = corpo(n, { id: d.id, formulario: "diagnostico-site", segmento: CFG.segmento || d.segmento, objetivo: o, respostas: r.respostas || null, resultado: r.resultado || null, abordagem_sdr: r.abordagem_sdr || null,
+        var p = corpo(n, { id: d.id, formulario: "diagnostico-site", objetivo: o, respostas: r.respostas || null, resultado: r.resultado || null, abordagem_sdr: r.abordagem_sdr || null,
           resumo: ["Aplicação feita no fim da ferramenta: " + CFG.nome].concat(o ? ["Quer resolver primeiro: " + o] : [], r.texto ? ["Resultado na ferramenta: " + r.texto] : []) });
         var x = await mandaDuas(p); marca(x.mql);
         if (window.maavEvento) maavEvento("lead", { formulario: "diagnostico-site", mql: !!x.mql }); ev("ferramenta_aplicacao", { event_id: d.id });
@@ -153,10 +156,10 @@
       falha: recusa
     });
     if (A) {
-      $(".mx-r", cx).innerHTML = "<p><b>" + esc(c.nome) + "</b>, " + esc(c.empresa) + "<br>" + esc(fonar(c.whatsapp)) + (c.email ? "<br>" + esc(c.email) : "") + "<br>" + esc(c.papel) + ". Vendedores: " + esc(c.vendedores).toLowerCase() + ".<br>Faturamento: " + esc(c.faturamento) + '.</p><button type="button">Corrigir</button>';
+      $(".mx-r", cx).innerHTML = "<p><b>" + esc(c.nome) + "</b>, " + esc(c.empresa) + "<br>" + esc(fonar(c.whatsapp)) + (c.email ? "<br>" + esc(c.email) : "") + "<br>" + esc(c.papel) + ". Vendedores: " + esc(c.vendedores).toLowerCase() + (c.segmento ? ".<br>Segmento: " + esc(c.segmento_outro || c.segmento) : "") + ".<br>Faturamento: " + esc(c.faturamento) + '.</p><button type="button">Corrigir</button>';
       $(".mx-r button", cx).onclick = function () { ap.abrir({ ir: 1, valores: c }); };
     }
-    $("[data-abre]", cx).onclick = function () { ap.abrir({ inicio: A ? CAD.length + 1 : 1, valores: c }); };
+    $("[data-abre]", cx).onclick = function () { ap.abrir({ inicio: A ? (falta ? base.length : base.length + 1) : 1, valores: c }); };
   }
 
   window.ACESSO = {
