@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/api/lead", "destination": "https://qhxopnmzpbzziuglpxus.supabase.co/functions/v1/lead" },
+    { "source": "/api/m", "destination": "https://qhxopnmzpbzziuglpxus.supabase.co/functions/v1/material" },
     { "source": "/api/visita", "destination": "https://qhxopnmzpbzziuglpxus.supabase.co/functions/v1/visita" },
     { "source": "/", "destination": "/clientes/maav-hub/index.html" },
     { "source": "/:path*", "destination": "/clientes/maav-hub/:path*" }

@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (envios < 2) relogio = setTimeout(() => { envios++; const { respostas, resultado } = simulacao(); ACESSO.resultado({ respostas, resultado }); }, PARADO);
   });
 
-  const mostrar = () => { if (ACESSO.contato()) ACESSO.aplicacao(true); };
+  const mostrar = () => { if (ACESSO.liberado()) ACESSO.aplicacao(true); };
   addEventListener("maav-acesso", mostrar);
   mostrar();
 });

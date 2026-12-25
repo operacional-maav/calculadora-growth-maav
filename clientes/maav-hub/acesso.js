@@ -4,6 +4,8 @@
    - Versão de um nicho (só pelo link do anúncio): ACESSO_CFG leva também { versao, segmento }. A versão vai em todos os envios, e o segmento não é perguntado, mas vai no envio.
    - window.ACESSO_CFG: { slug, nome, destino, logo }. O destino só responde 2xx depois de gravar e ignora id repetido.
    - As perguntas abrem no padrão da Maav, em tela cheia: ver /assets/formulario/formulario.js, que precisa vir antes deste.
+   - Link pessoal: quem já é lead recebe da equipe um link maav.com.br/m/<código>, que chega aqui com ?acesso=<código> e abre a ferramenta sem
+     cadastro. O resultado vai para o contato pelo código (/api/m, função material); nenhum dado da pessoa vem para o navegador.
    - Este arquivo também é usado, em cópia, na Calculadora de Growth (repositório calculadora-growth-maav). */
 (function () {
   "use strict";
@@ -19,6 +21,14 @@
   var fone = function (v) { var d = String(v || "").replace(/\D/g, ""); return d.length > 11 && d.indexOf("55") === 0 ? d.slice(2) : d; };
   var fonar = function (v) { var d = fone(v).slice(0, 11), k = d.length > 10 ? 7 : 6; return !d ? "" : d.length < 3 ? "(" + d : "(" + d.slice(0, 2) + ") " + (d.length <= k ? d.slice(2) : d.slice(2, k) + "-" + d.slice(k)); };
   var suave = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; };
+
+  // Código do link pessoal, desta visita ou de uma dos últimos 90 dias.
+  var PASSE = (function () {
+    var u = new URL(location.href), c = u.searchParams.get("acesso"), ok = /^[a-z0-9]{10}$/;
+    if (c !== null) { u.searchParams.delete("acesso"); try { history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) { /* o código fica no endereço */ } }
+    if (ok.test(c || "")) { poe("maav-passe", { c: c, em: Date.now() }); return c; }
+    var g = le("maav-passe"); return g && ok.test(g.c || "") && Date.now() - g.em < 90 * 864e5 ? g.c : null;
+  })();
 
   // Origem da visita: a última que chegou com UTM nesta sessão.
   var origem = (function () {
@@ -85,7 +95,8 @@
     if (foco) { scrollTo(0, 0); var h = $(".so-uso [data-foco]") || $(".so-uso h1, .so-uso h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } dispatchEvent(new Event("scroll")); }
   }
   function quem() {
-    var q = $("#mx-quem"); if (!q || !A) return;
+    var q = $("#mx-quem"); if (!q) return;
+    if (!A) { q.innerHTML = "<span>Acesso liberado pelo link que você recebeu. O resultado fica ligado ao seu atendimento na Maav.</span>"; q.hidden = false; return; }
     q.innerHTML = '<span>Acesso liberado para <b data-clarity-mask="true">' + esc(A.c.nome.split(/\s+/)[0]) + '</b>.</span> <button type="button">Usar outro cadastro</button>'; q.hidden = false;
     $("button", q).onclick = function () { try { localStorage.removeItem(CH); } catch (e) { /* nada guardado */ } location.reload(); };
   }
@@ -126,6 +137,11 @@
   }
   function aplicacao(mostra, agora) {
     var s = $("#aplicacao"); if (!s) return; s.hidden = !mostra; if (!mostra || s.dataset.ok) return; s.dataset.ok = "1";
+    // Quem veio pelo link pessoal já está em conversa com a equipe: volta para ela, sem formulário.
+    if (!A && PASSE) {
+      s.innerHTML = '<div class="mx-ap"><div><h2>Quer olhar esse resultado <b>com um estrategista?</b></h2><p>O número mostra onde olhar. No diagnóstico, um estrategista da Maav analisa a sua operação com você, acha a causa e mostra por onde começar.</p></div><div class="mx-f"><h3>Continue a nossa conversa</h3><p>Conte no WhatsApp o que apareceu para você. A gente segue de onde parou.</p><a class="mx-b" href="https://wa.me/555497086624" target="_blank" rel="noopener">Voltar para a conversa' + SETA + "</a></div></div>";
+      return;
+    }
     var c = (A && A.c) || {}, ja = A && A.aplicou, falta = !!A && !CFG.segmento && !c.segmento;
     var mql = ehMql(), topo = mql ? convite() : '<div><h2>Aplicação para o <b>diagnóstico da Maav</b></h2><p>Você já tem o resultado. No diagnóstico, um estrategista da Maav analisa a sua operação com você, acha a causa e mostra por onde começar.</p><ol><li><b>Você envia a aplicação.</b> Os dados do cadastro e o resultado da ferramenta já vão juntos.</li><li><b>A gente analisa.</b> Canais, funil e time comercial, antes da conversa.</li><li><b>Falamos com você.</b> Em até 1 dia útil, pelo WhatsApp.</li></ol></div>';
     if (ja) {
@@ -164,11 +180,12 @@
 
   window.ACESSO = {
     contato: function () { return A && A.c; },
+    liberado: function () { return !!(A || PASSE); },
     aplicacao: aplicacao,
     resumo: null, // a ferramenta coloca aqui uma função que devolve { texto, respostas, resultado, abordagem_sdr }
     /** Guarda, no mesmo contato, o resultado de quem abriu o relatório. Sem tela: se falhar, tenta de novo depois. */
-    resultado: function (x) { if (!A) return; var p = corpo(A.c, Object.assign({}, x, { ferramenta: CFG.slug, ferramenta_nome: CFG.nome + " (resultado)" })); manda(p).catch(function (e) { if (passageiro(e) || e.status === 429) enfileira(p); }); }
+    resultado: function (x) { if (!A) { if (PASSE) fetch(CFG.pessoal || "/api/m", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ c: PASSE, ferramenta: CFG.slug, nome: CFG.nome, respostas: x.respostas, resultado: x.resultado }) }).catch(function () { /* sem tela: a ferramenta segue funcionando */ }); return; } var p = corpo(A.c, Object.assign({}, x, { ferramenta: CFG.slug, ferramenta_nome: CFG.nome + " (resultado)" })); manda(p).catch(function (e) { if (passageiro(e) || e.status === 429) enfileira(p); }); }
   };
-  if (A) abre(false);
+  if (A || PASSE) abre(false);
   esvazia(); addEventListener("online", esvazia);
 })();

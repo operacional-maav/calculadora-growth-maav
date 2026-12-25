@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="acesso.css?v=3">
   <!-- Quem já se cadastrou neste navegador vê a calculadora direto, e não a apresentação -->
-  <script>(function(){try{var a=JSON.parse(localStorage.getItem("maav-acesso"));if(a&&a.c&&a.c.whatsapp)document.documentElement.classList.add("tem-acesso")}catch(e){}})()</script>
+  <script>(function(){try{var a=JSON.parse(localStorage.getItem("maav-acesso"));if(a&&a.c&&a.c.whatsapp||/[?&]acesso=[a-z0-9]{10}(&|$)/.test(location.search)||localStorage.getItem("maav-passe"))document.documentElement.classList.add("tem-acesso")}catch(e){}})()</script>
 
   <!-- ============================================================
        GOOGLE TAG MANAGER (opcional)
@@ -351,7 +351,7 @@
   <script src="visual.js"></script>
   <script>window.ACESSO_CFG = { slug: "calculadora-growth", nome: "Calculadora de Potencial de Growth", destino: CONFIG.leadDestino, logo: "assets/maav-escuro.png" };</script>
   <script src="formulario.js?v=4"></script>
-  <script src="acesso.js?v=5"></script>
-  <script src="lead.js"></script>
+  <script src="acesso.js?v=8"></script>
+  <script src="lead.js?v=8"></script>
 </body>
 </html>
